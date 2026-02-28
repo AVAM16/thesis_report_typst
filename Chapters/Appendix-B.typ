@@ -1,5 +1,5 @@
 #import "@preview/thesist:1.1.0": flex-caption, subfigure-grid
-#import "@preview/glossarium:0.5.9": gls, glspl
+#import "@preview/glossarium:0.5.10": gls, glspl
 
 = Another appendix
 
@@ -7,24 +7,26 @@
 
 #figure(
   rect(),
-  caption: [An appendix image]
+  caption: [An appendix image],
 ) <appendix-figure>
 
 #subfigure-grid(
   figure(
     rect(),
-    caption: [An image on the left.]
-  ), <appendix-subfigure-left>,
+    caption: [An image on the left.],
+  ),
+  <appendix-subfigure-left>,
 
   figure(
     rect(),
-    caption: [An image on the right.]
-  ), <appendix-subfigure-right>,
+    caption: [An image on the right.],
+  ),
+  <appendix-subfigure-right>,
 
   kind: image,
   align: top,
   columns: (1fr, 1fr),
-  rows: (auto),
+  rows: auto,
   caption: [An appendix figure with two images],
-  label: <appendix-subfigure-grid>
+  label: <appendix-subfigure-grid>,
 )

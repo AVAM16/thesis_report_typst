@@ -3,7 +3,7 @@
   https://github.com/typst-community/glossarium
 */
 
-#import "@preview/glossarium:0.5.9": make-glossary, register-glossary, print-glossary
+#import "@preview/glossarium:0.5.10": make-glossary, print-glossary, register-glossary
 
 #show: make-glossary
 
@@ -12,7 +12,7 @@
     key: "potato",
     short: "potato",
     plural: "potatoes",
-    description: "An edible tuber"
+    description: "An edible tuber",
   ),
 )
 
@@ -21,15 +21,14 @@
     key: "IST",
     short: "IST",
     long: "Instituto Superior Técnico",
-    description: "An engineering school"
+    description: "An engineering school",
   ),
-
   (
     key: "DM",
     short: "DM",
     long: "Diagonal Matrix",
     longplural: "Diagonal Matrices",
-    description: "Matrix which non-zero elements are all in its diagonal"
+    description: "Matrix which non-zero elements are all in its diagonal",
   ),
 )
 
@@ -37,7 +36,7 @@
   (
     key: "mu_0",
     short: $mu_0$,
-    description: "Vacuum magnetic permeability"
+    description: "Vacuum magnetic permeability",
   ),
 )
 

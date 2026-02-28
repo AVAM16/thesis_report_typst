@@ -2,7 +2,7 @@
 #import "@preview/thesist:1.1.0": flex-caption, subfigure-grid
 
 // You will usually also want a glossary package.
-#import "@preview/glossarium:0.5.9": gls, glspl
+#import "@preview/glossarium:0.5.10": gls, glspl
 
 // Optionally use more packages, depending on the chapter's needs. In the case of this chapter, we will also import this:
 #import "@preview/codly:1.3.0": *
@@ -26,14 +26,14 @@ As you probably know if you've already used Typst, this is a simple image call:
 
 #figure(
   image("../Images/0-Quick-guide/example.jpg", width: 40%),
-  caption: [An image]
+  caption: [An image],
 )<example_image>
 
 This is a different one, with a different number:
 
 #figure(
   image("../Images/0-Quick-guide/example.jpg", width: 40%),
-  caption: [The same image again]
+  caption: [The same image again],
 )<example_image_2>
 
 To number, index and center the contents of @example_image and @example_image_2, we need to *always* make them part of a `figure()` and give them a `caption`. This is mandatory for all the images in the thesis!
@@ -50,13 +50,13 @@ Tables also have to be numbered, indexed and centered. Although they are not fig
 // You might prefer this form for multi-line content.
 // Note: This has nothing to do with the position of the caption.
 #figure(
-  caption: [A table]
+  caption: [A table],
 )[
   #table(
     columns: 2,
     [*First name*], [*Last name*],
     [Foo], [Bar],
-    [Bar], [Foo]
+    [Bar], [Foo],
   )
 ]
 
@@ -67,7 +67,7 @@ Typst automatically detects that this is a different kind of `figure`, and so ca
 Like tables, listings will be automatically interpreted as their own kind of figure - in this case, `raw`. You can call one like this:
 
 #figure(
-  caption: [A piece of code]
+  caption: [A piece of code],
 )[
   ```rust
   pub fn main() {
@@ -82,7 +82,7 @@ Optionally, you can use a package like #link("https://typst.app/universe/package
 #codly(languages: codly-languages)
 
 #figure(
-  caption: [A fancy piece of code]
+  caption: [A fancy piece of code],
 )[
   ```rust
   pub fn main() {
@@ -103,7 +103,8 @@ You can define an algorithm with `raw text`:
 
 #figure(
   kind: "algorithm",
-  caption: [A simple algorithm]
+  supplement: "Algorithm",
+  caption: [A simple algorithm],
 )[
   ```
   1: Do stuff
@@ -118,7 +119,8 @@ Or use a package like #link("https://typst.app/universe/package/lovelace")[Lovel
 
 #figure(
   kind: "algorithm",
-  caption: [A very smart algorithm]
+  supplement: "Algorithm",
+  caption: [A very smart algorithm],
 )[
   #pseudocode-list[
     + do something
@@ -152,7 +154,7 @@ This is also wrong:
 This is right:
 
 $
-E = m c^2
+  E = m c^2
 $
 
 == Content subfigures
@@ -164,20 +166,22 @@ This is `subfigure-grid` in action:
 #subfigure-grid(
   figure(
     image("../Images/0-Quick-guide/example.jpg", width: 90%),
-    caption: [An image on the left.]
-  ), <sub-left-example>,
+    caption: [An image on the left.],
+  ),
+  <sub-left-example>,
 
   figure(
     image("../Images/0-Quick-guide/example.jpg", width: 90%),
-    caption: [An image on the right.]
-  ), <sub-right-example>,
+    caption: [An image on the right.],
+  ),
+  <sub-right-example>,
 
   kind: image,
   align: top,
   columns: (1fr, 1fr),
-  rows: (auto),
+  rows: auto,
   caption: [A figure composed of two subfigures],
-  label: <subfigure-grid-example>
+  label: <subfigure-grid-example>,
 )
 
 In @subfigure-grid-example, we see a figure which is composed of two other figures, namely @sub-left-example and @sub-right-example.
@@ -187,36 +191,36 @@ Alternatively, you can use more subfigures, by tweaking the `columns` and `rows`
 #subfigure-grid(
   figure(
     image("../Images/0-Quick-guide/example.jpg", width: 60%),
-    caption: []
+    caption: [],
   ),
 
   figure(
     image("../Images/0-Quick-guide/example.jpg", width: 60%),
-    caption: []
+    caption: [],
   ),
 
   figure(
     image("../Images/0-Quick-guide/example.jpg", width: 60%),
-    caption: []
+    caption: [],
   ),
 
   figure(
     image("../Images/0-Quick-guide/example.jpg", width: 60%),
-    caption: []
+    caption: [],
   ),
 
   kind: image,
   align: top,
   columns: (1fr, 1fr),
   rows: (4cm, 3.5cm),
-  caption: [A figure composed of four subfigures]
+  caption: [A figure composed of four subfigures],
 )
 
 Contrary to normal figures, subfigure grids don't automatically detect the `kind` that should be used. You must change that field yourself if you want to do something like this:
 
 #subfigure-grid(
   figure(
-    caption: [Code on the left.]
+    caption: [Code on the left.],
   )[
     ```c
     #include <stdio.h>
@@ -226,10 +230,11 @@ Contrary to normal figures, subfigure grids don't automatically detect the `kind
       return 0;
     }
     ```
-  ], <sub-left-example-listing>,
+  ],
+  <sub-left-example-listing>,
 
   figure(
-    caption: [Different code on the right.]
+    caption: [Different code on the right.],
   )[
     ```java
     public class HelloWorld {
@@ -238,14 +243,15 @@ Contrary to normal figures, subfigure grids don't automatically detect the `kind
       }
     }
     ```
-  ], <sub-right-example-listing>,
+  ],
+  <sub-right-example-listing>,
 
   kind: raw,
   align: top,
   columns: (1fr, 1fr),
-  rows: (auto),
+  rows: auto,
   caption: [A comparison of two pieces of code],
-  label: <subfigure-grid-example-listing>
+  label: <subfigure-grid-example-listing>,
 )
 
 @subfigure-grid-example-listing, composed of Listings @sub-left-example-listing[] and @sub-right-example-listing[], is not being treated as an image figure, thanks to `kind: raw`.
@@ -260,8 +266,8 @@ The package of this thesis also includes the function `flex-caption`. Consider t
   image("../Images/0-Quick-guide/example.jpg", width: 80%),
   caption: flex-caption(
     [This is a very long figure caption that goes into detail about some things. #lorem(20)],
-    [A short version of the caption]
-  )
+    [A short version of the caption],
+  ),
 )<example_flex_caption>
 
 Look now at the image index back at the beginning of the thesis, and see the caption @example_flex_caption has in there. Instead of it being cluttered with this long caption, it has the short version in there. Might be useful!
