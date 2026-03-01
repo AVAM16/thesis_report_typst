@@ -280,7 +280,7 @@ Glossary entries and titles are set up in the `Glossary.typ` file.
 
 == Using the Bibliography
 
-You can also reference bibliography items, like this @Madje_Typst or like this #cite(<Madje_Typst>). Like with the Glossary, entries will usually only show up after being referenced.
+You can also reference bibliography items. Like with the Glossary, entries will usually only show up after being referenced.
 
 Paste LaTeX-style (BibLaTeX) references into the included `refs.bib`, or switch to a `.yml` file with Typst's own format (Hayagriva) if you want.
 

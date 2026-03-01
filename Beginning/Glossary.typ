@@ -30,6 +30,18 @@
     longplural: "Diagonal Matrices",
     description: "Matrix which non-zero elements are all in its diagonal",
   ),
+  (
+    key: "L1",
+    short: "L1",
+    long: "Layer 1",
+    description: "The foundational blockchain layer, such as Ethereum or Bitcoin",
+  ),
+  (
+    key: "L2",
+    short: "L2",
+    long: "Layer 2",
+    description: "A secondary framework or protocol built on top of an existing blockchain (Layer 1) to improve its scalability and efficiency",
+  ),
 )
 
 #let symbols-glossary = (
