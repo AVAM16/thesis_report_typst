@@ -7,6 +7,13 @@
 // Setup title page
 // Pick heading styles
 // Further customizations if needed
+
+// if no-pagebreaks is set to true
+// #show heading.where(level: 1): it => {
+//   pagebreak()
+//   it
+// }
+
 #show: thesis.with(
   lang: "en",
 
@@ -119,9 +126,9 @@
 )
 
 // Add chapters here
-#include "Chapters/0-Quick-guide.typ"
-#include "Chapters/1-Introduction.typ"
-#include "Chapters/2-Collection.typ"
+#include "Chapters/Introduction.typ"
+#include "Chapters/Background.typ"
+#include "Chapters/Collection.typ"
 
 // Bibliography (use either .bib or .yml; style is usually ieee)
 #bibliography("refs.bib", style: "ieee")
@@ -133,4 +140,3 @@
 
 // Add appendices here
 #include "Chapters/Appendix-A.typ"
-#include "Chapters/Appendix-B.typ"

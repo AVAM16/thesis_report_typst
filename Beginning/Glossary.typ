@@ -9,12 +9,6 @@
 
 #let main-glossary = (
   (
-    key: "potato",
-    short: "potato",
-    plural: "potatoes",
-    description: "An edible tuber",
-  ),
-  (
     key: "XCDG",
     short: "XChainDataGen",
     description: "A tool to extract cross-chain data from blockchains and generate datasets of cross-chain transactions ",
@@ -27,13 +21,6 @@
     short: "IST",
     long: "Instituto Superior Técnico",
     description: "An engineering school",
-  ),
-  (
-    key: "DM",
-    short: "DM",
-    long: "Diagonal Matrix",
-    longplural: "Diagonal Matrices",
-    description: "Matrix which non-zero elements are all in its diagonal",
   ),
   (
     key: "L1",
