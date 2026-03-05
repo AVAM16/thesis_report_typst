@@ -14,6 +14,11 @@
     plural: "potatoes",
     description: "An edible tuber",
   ),
+  (
+    key: "XCDG",
+    short: "XChainDataGen",
+    description: "A tool to extract cross-chain data from blockchains and generate datasets of cross-chain transactions ",
+  ),
 )
 
 #let abbreviations-glossary = (
@@ -41,6 +46,26 @@
     short: "L2",
     long: "Layer 2",
     description: "A secondary framework or protocol built on top of an existing blockchain (Layer 1) to improve its scalability and efficiency",
+  ),
+  (
+    key: "TVL",
+    short: "TVL",
+    long: "Total Value Locked",
+    description: "A metric that represents the total value of assets locked in a DeFi protocol or across multiple protocols, often used to gauge the overall health and popularity of the DeFi ecosystem",
+  ),
+  (
+    key: "EVM",
+    short: "EVM",
+    long: "Ethereum Virtual Machine",
+    description: "A runtime environment for smart contracts in Ethereum, which executes bytecode and manages the state of the blockchain",
+  ),
+  (
+    key: "cctx",
+    short: "cctx",
+    plural: "cctxs",
+    long: "Cross-Chain Transaction",
+    longplural: "Cross-Chain Transactions",
+    description: "A transaction that involves assets or data moving between different blockchain networks",
   ),
 )
 

@@ -121,6 +121,7 @@
 // Add chapters here
 #include "Chapters/0-Quick-guide.typ"
 #include "Chapters/1-Introduction.typ"
+#include "Chapters/2-Collection.typ"
 
 // Bibliography (use either .bib or .yml; style is usually ieee)
 #bibliography("refs.bib", style: "ieee")

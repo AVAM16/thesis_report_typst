@@ -1,0 +1,31 @@
+#import "@preview/thesist:1.1.0": flex-caption, subfigure-grid
+#import "@preview/glossarium:0.5.10": gls, glspl
+
+= Data Collection
+
+Given that there is no standard methodology for collecting #glspl("cctx") data, the chosen method to move forward with this thesis was a transaction searcher using *Direct Node Access*. Other approaches were considered, but ignored for these reasons:
+- *Blockchain Data Aggregators*: Platforms such as _DeFiLlama_ and _Dune Analytics_ store and provide access to blockchain data, including #glspl("cctx"). These tools were used for research purposes, but they were not suitable for data collection due to their pricing models, curated data (which may not include all relevant transactions) and lack of real-time access.
+- *Bridge APIs*: Many interoperability protocols offer APIs that provide access to transaction data. However, these APIs often have limitations in terms of data granularity, rate limits, and may not provide comprehensive coverage of all cross-chain transactions. The data is also curated by the protocol developers, which may lead to biases or omissions in the dataset.
+- *Blockchain Explorers*: Public blockchain explorers such as _Etherscan_ and _Arbiscan_ allow users to search for transactions, including #glspl("cctx"). However, issues with this approach are common with *Blockchain Data Aggregators*.
+
+*Direct Node Access* involves connecting directly to the nodes of the blockchains involved in #glspl("cctx"). This method allows for comprehensive data collection, as it provides access to all transaction data without relying on third-party services. It covers #gls("EVM") and Solana blockchains, which are the most relevant for this thesis. The main drawback of this approach is the complexity of implementation and the need for significant computational resources to process and store the data.
+
+This chapter will cover the research and implementation of the data collection infrastructure.
+
+== Data Collection Infrastructure
+
+The #gls("cctx") data collection infrastructure is designed to facilitate the gathering of comprehensive and accurate information across multiple blockchain networks and bridges. This infrastructure leverages *Direct Node Access* to ensure that all relevant transaction data is captured, providing a solid foundation for the subsequent analysis and evaluation of interoperability protocols and #gls("cctx") patterns. The infrastructure covers the following steps:
+1. *RPC Selection*: Choosing the appropriate Remote Procedure Call (RPC) endpoints for each blockchain network to ensure reliable and efficient access to transaction data. #link("https://chainlist.org")[chainlist.org] is a useful resource for finding free RPC endpoints.
+2. *Block Number Selection*: Obtaining the start and end block numbers for each network given timestamps for a search period. #link("https://api.findblock.xyz")[findblock.xyz] is a free (but sometimes unreliable) resource for finding block numbers corresponding to specific timestamps.
+3. *Receipt Retrieval*: For each transaction, the corresponding receipt is retrieved to access detailed information, something that is important for a more in-depth analysis of the transaction's execution and its effects on the blockchain state.
+4. *Event Matching*: The collected transactions are analyzed to identify events that are bridge-specific, which is crucial for transaction matching later on. This involves parsing the transaction data and receipts.
+5. *Transaction Matching*: Transactions are matched across different blockchains to identify #glspl("cctx"). This step is essential for understanding the flow of assets and data between chains and for analyzing interoperability patterns.
+6. *Data Storage*: The collected and processed data is stored in a structured format, such as a database or data warehouse, to facilitate efficient querying and analysis in later stages of the research.
+
+== Prototype Implementation
+
+To test all these steps and to have a proof of concept, a prototype was implemented in _Rust_ using the _alloy_ library for Ethereum.
+
+== Final Implementation
+
+Given the success of the prototype, the final implementation was a modified version of #gls("XCDG") due to its maturity and flexibility. #gls("XCDG") was written in _Python_ and
