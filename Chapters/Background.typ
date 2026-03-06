@@ -48,3 +48,145 @@ A major limitation of #gls("TVL") is the double counting problem, which occurs w
 
 \ *Verifiable TVL (vTVL)* #h(1em)
 To address these challenges, the concept of verifiable Total Value Locked (vTVL) has been proposed. It is a metric that measures #gls("TVL") using solely on-chain data and standard balance queries. A case study on 400 protocols found that vTVL estimations align closely with published figures for 46.5% of protocols (discrepancy within $plus.minus$0.5), with 23.5% showing near-perfect alignment (discrepancy within $plus.minus$0.05) @Saggese:2025. The remaining discrepancies exist due to the use of alternative computation methods, reliance on external data sources, missing price data, or technical errors during data collection. The vTVL approach enhances transparency, reproducibility, and verifiability by eliminating off-chain dependencies and standardizing computation methods.
+
+== Blockchain Interoperability
+Interoperability manifests in three primary modes: asset exchanges, data transfers and asset transfers. Each mode demands distinct protocol architectures and entails different security and privacy trade-offs @Andre:2024.
+
+Table @bridge_table categorizes various blockchain bridges and interoperability protocols. The classification helps in understanding the security and trust assumptions associated with each protocol @Jakob:2024. The bridges are arranged by communication protocol (columns) and bridge type (rows).
+\ The represented bridge types are the following:
+- *Liquidity networks*: Tokens are held in liquidity pools and users can swap assets directly from these pools.
+- *Token bridges*: Tokens are locked or burned on the source chain and minted or released on the destination chain.
+- *Coordination protocols*: Functionalities across different chains can be combined to create complex functionalities.
+
+The represented communication protocols are the following:
+- *State validating*: Trust assumptions from underlying chains guarantee security.
+- *Consensus verifying*: The receiving chain verifies on the source chain that the transaction was finalized.
+- *Third-party attestation*: A trusted entity validates transactions.
+- *Optimistic*: A validator can detect fraudulent transactions.
+#figure(
+  caption: [Categorization of bridges/protocols by verification model (columns) and class (rows). Color coding: #text(fill: red)[Red = exploited], #text(fill: aqua)[Cyan = known vulnerabilities fixed], #text(fill: fuchsia)[Magenta = out of scope].],
+  placement: auto,
+)[
+  #set par(leading: 0.5em)
+  #set text(size: 6.3pt)
+  #set table(fill: (x, y) => if x == 0 or y == 0 { gray })
+  #table(
+    columns: 5,
+    table.header([], [*Consensus verifying*], [*State Validating*], [*Third-party Attestation*], [*Optimistic*]),
+    [*Liquidity network*],
+    [],
+    [Electron Labs (1:1)],
+    [Chainflip \
+      Cross-Chain bridge \
+      Maya \
+      Serai \
+      Stargate Finance (1:1) \
+      #text(fill: fuchsia)[LendHub (1:1)] \
+      #text(fill: fuchsia)[Orion (1:1)] \
+      #text(fill: red)[Chainswap Liquidity bridge (1:1)] \
+      #text(fill: red)[Multichain Router (1:1)] \
+      #text(fill: red)[Poly Network (1:1)] \
+      #text(fill: red)[QAN (1:1)] \
+      #text(fill: red)[Thor]],
+    [Connext (1:1) \
+      #text(fill: fuchsia)[Nerve (1:1)] \
+      #text(fill: fuchsia)[Synapse Liquidity Bridge (1:1)]],
+
+    [*Token bridge*],
+    [],
+    [Rainbow bridge Ethereum$arrow$Near \
+      Telepathy \
+      UC zkBridge \
+      #text(fill: fuchsia)[Acala DOT bridge]],
+    [Avalanche bridge \
+      Axelar \
+      ChainBridge \
+      Hashport \
+      Paid network \
+      Polygon PoS \
+      Vee finance \
+      #text(fill: fuchsia)[Celer] \
+      #text(fill: aqua)[Polygon Plasma] \
+      #text(fill: aqua)[Zapper] \
+      #text(fill: red)[Ankr] \
+      #text(fill: red)[Badger bridge] \
+      #text(fill: red)[Binance bridge] \
+      #text(fill: red)[Bitfrost (bifi)] \
+      #text(fill: red)[Bondly] \
+      #text(fill: red)[Chainswap Mint and burn] \
+      #text(fill: red)[Gnosis Omni bridge] \
+      #text(fill: red)[Harmony] \
+      #text(fill: red)[Heco bridge] \
+      #text(fill: red)[Levyathan] \
+      #text(fill: red)[Marvin INU] \
+      #text(fill: red)[Meter.io] \
+      #text(fill: red)[Multichain Bridge] \
+      #text(fill: red)[pNetwork] \
+      #text(fill: red)[Qubit] \
+      #text(fill: red)[Ronin] \
+      #text(fill: red)[TeraBlock] \
+      #text(fill: red)[Wormhole (Bridge)] \
+      #text(fill: red)[Zenon Network}]
+    ],
+    [Synapse token bridge \
+      #text(fill: aqua)[Rainbow Bridge (NEAR$arrow$Ethereum)] \
+      #text(fill: red)[Nomad] \
+      #text(fill: red)[Rainbow Bridge (Aurora$arrow$Ethereum)]],
+
+    [*Coordination \ protocols*],
+    [Polygon zkEVM],
+    [Cosmos IBC \ Polkadot],
+    [SATP \
+      Squid \
+      Wormhole (Governance) \
+      #text(fill: aqua)[deBridge] \
+      #text(fill: red)[Multichain Anycall]],
+    [Nomad Governance router],
+  )
+]<bridge_table>
+
+In summary, the Table @bridge_table shows distinct design clusters and trade-offs: third-party attestation is common for token and liquidity bridges and includes many exploited entries, indicating higher centralization risk; consensus-verifying and state-validating approaches are fewer, suggesting stronger on-chain guarantees but narrower adoption; coordination protocols (notably SATP @ietf-satp-core-12 and established protocols like Polkadot @burdgesPolkadot:2020 and Cosmos @hartCosmos:2023) enable composability across chains but add trust and complexity; optimistic designs appear in governance-oriented or scalable deployments, trading immediate throughput for delayed finality and fraud proofs. Overall, the landscape highlights a balance between security, performance and composability and underscores the need for standardized, empirical evaluation to guide protocol design choices.
+
+According to DeFiLlama #footnote[DeFiLlama bridge ranking: https://defillama.com/bridges], as of March 2026, the one of the leading bridges by transaction volume is _LayerZero_ @zarick2025layerzero, a general message passing (GMP) protocol. This protocol was selected for further analysis because it serves as the messaging backbone for several of the most widely used bridges, including _USDT0_, _Hyperliquid Bridge_), and _Stargate_, among others. Notably, as of March 2026, _USDT0_ ranked as the most popular bridge by volume, reflecting recent trends in stablecoin usage.
+
+_LayerZero_ enables direct cross-chain communication through a novel architecture based on immutable, permissionless endpoint contracts deployed on each supported blockchain. The protocol defines unique messaging channels between sender and receiver smart contracts, maintaining message ordering through nonce tracking to ensure a delivery occurs exactly once. Each channel is defined by four components: (1) the sender contract (source OApp) initiating communication, (2) the source Endpoint ID, (3) the destination Endpoint ID, and (4) the receiver contract (destination OApp) processing the message.
+
+The LayerZero protocol operates through four distinct steps. First, a smart contract on the source blockchain initiates a cross-chain message by calling the Endpoint's entry function (`endpoint.send()`), providing an arbitrary message payload, destination Endpoint details, and the receiver's contract address. The Endpoint uses a configurable Message Library to generate a standardized Message Packet based on the sender's configuration. Second, the generated Message Packet is emitted as an event by the source Endpoint, containing critical information including source and destination Endpoint IDs, sender and receiver addresses, and the message payload, which collectively define the unique messaging channel. Third, on the destination chain, the configured Security Stack, composed of Decentralized Verifier Networks delivers the corresponding payload hash to the receiver contract's Message Library. Once the verification threshold satisfies the configured X-of-Y-of-N requirement, the Message Packet is marked as verified and committed to the destination channel. Fourth and finally, an authorized caller invokes the Endpoint's exit function (`lzReceive()`) to trigger execution of the verified message, delivering the payload to the receiver contract for processing.
+
+LayerZero's design emphasizes security and flexibility through immutable and permissionless Endpoint contracts, ensuring protocol integrity across diverse blockchain environments. The protocol is VM-agnostic, supporting various execution environments including Solidity on Ethereum, Rust on Solana, Move on Aptos and Hyperliquid. Each channel maintains an independent message sequence, enabling multiple applications to communicate across the same chain pairs without interference, providing both scalability and flexibility in cross-chain solution design.
+
+The second most used bridge that does not rely on _LayerZero_ is _Circle CCTP_ @CCTP:2025, also a messaging protocol, more specifically, the second version (V2). It facilitates the native burning and minting of USDC and consists of the following three steps:
+1. An component on the chain of the source domain that emits a message.
+2. An off-chain service signs the message.
+3. The component on the chain of the destination domain receives the message and forwards the message to the recipient.
+_Circle CCTP_'s benefits are maximum flexibility for integrators, with support for EVM and non-EVM chains, compliance by maintaining a boundary between CCTP's message passing and application logic, and security by keeping the hook execution outside the core protocol.
+
+== Privacy and Security of Interoperability
+The secure interoperation of different blockchains involves establishing a new security boundary that depends on the security of at least two existing networks and involves multiple design trade-offs.
+White-hat hackers have been compensated over 20M USD through bug bounty programs, preventing potential losses of a staggering 1B USD @Andre:2024.
+
+The importance of comprehensive security in cross-chain operations cannot be understated. Despite extensive research conducted on cross-chain security, ensuring protection across the entire stack remains imperative. Given the vast attack surface, relying solely on preventive measures, such as continuous monitoring and proactive security, is not sufficient.
+
+Theoretical vulnerabilities and 14 cross-chain bridge hacks were correlated, collectively responsible for 94% of the total hacked value up to date. The data shows that security is a more pressing concern than privacy and that permissioned intermediary networks are the most vulnerable security approach. Regarding privacy, a survey reveals a prevalent reliance on zero-knowledge technology @Nguyen:2020}. Although this method is promising, it requires extensive additional research before being widely adopted @Andre:2024}.
+
+This section serves as a motivation for the misbehavior detection proposed in the solution \ref{sec:misbehavior}. It highlights the critical need for robust security measures in cross-chain interoperability protocols, including detection and response capabilities that complement preventive measures; a focus on bridging vulnerabilities; recognition of the value of monitoring and bug-bounty programs; and the imperative to harden permissioned intermediary designs while exploring privacy-preserving approaches such as zero-knowledge proofs @Nguyen:2020.
+
+== Interoperability Performance Metrics
+Evaluating the performance of cross-chain interoperability protocols requires a comprehensive set of metrics that capture various aspects of system behavior, resource utilization, and user experience. The following metrics, derived from the Hephaestus framework @Hephaestus:2024, are commonly used to assess cross-chain transaction systems:
+
+\ *Transaction Throughput* #h(1em)
+Transaction throughput measures the number of cross-chain transactions successfully processed per unit of time. In the context of cross-chain systems, throughput is influenced by the performance of both the source and destination blockchains, as well as the intermediary relay or bridge infrastructure. The overall throughput is often bounded by the slowest component in the cross-chain pipeline, making it a critical metric for assessing system scalability.
+
+\ *Transaction Latency* #h(1em)
+Transaction latency represents the end-to-end time required for a cross-chain transaction to complete, measured from the moment a transaction is submitted on the source chain until it is finalized on the destination chain. This metric encompasses multiple phases: (1) transaction confirmation on the source blockchain, (2) detection and processing by relay nodes or bridge infrastructure, (3) proof generation and verification, and (4) transaction execution and confirmation on the destination blockchain. Latency is a key determinant of user experience and varies significantly based on blockchain finality models, bridge architecture, and network conditions.
+
+\ *Transaction Success Rate* #h(1em)
+The success rate quantifies the proportion of cross-chain transactions that complete successfully without requiring manual intervention or experiencing permanent failure. This metric accounts for various failure modes, including insufficient liquidity, timeout conditions, consensus failures, smart contract errors, and network partitions. A high success rate indicates robust error handling, adequate resource provisioning, and reliable coordination between participating blockchains.
+
+\ *Transaction Cost* #h(1em)
+Transaction cost encompasses all fees incurred during a cross-chain operation, including: (1) gas fees on the source blockchain for initiating the transaction, (2) relay or bridge service fees for processing and forwarding the transaction, and (3) gas fees on the destination blockchain for executing the transaction. This metric is critical for evaluating the economic viability of cross-chain protocols, as high costs can deter user adoption and limit the range of feasible use cases.
+
+\ *Resource Utilization* #h(1em)
+Resource utilization measures the computational, storage, and network resources consumed by cross-chain operations. This includes the processing overhead of relay nodes, the storage requirements for maintaining cross-chain state, and the network bandwidth consumed by cross-chain message passing. Understanding resource utilization is essential for capacity planning and identifying potential bottlenecks in cross-chain infrastructure.
+
+These metrics collectively provide a multidimensional view of cross-chain protocol performance, enabling comparative analysis and identification of design trade-offs between security, cost, speed, and reliability. The Hephaestus framework demonstrates how formal modeling can be used to predict and optimize these metrics across different interoperability architectures.

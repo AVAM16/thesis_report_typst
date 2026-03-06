@@ -128,6 +128,7 @@
 // Add chapters here
 #include "Chapters/Introduction.typ"
 #include "Chapters/Background.typ"
+#include "Chapters/RelatedWork.typ"
 #include "Chapters/Collection.typ"
 
 // Bibliography (use either .bib or .yml; style is usually ieee)
