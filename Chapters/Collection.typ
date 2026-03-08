@@ -18,9 +18,10 @@ The #gls("cctx") data collection infrastructure is designed to facilitate the ga
 1. *RPC Selection*: Choosing the appropriate Remote Procedure Call (RPC) endpoints for each blockchain network to ensure reliable and efficient access to transaction data. #link("https://chainlist.org")[chainlist.org] is a useful resource for finding free RPC endpoints.
 2. *Block Number Selection*: Obtaining the start and end block numbers for each network given timestamps for a search period. #link("https://api.findblock.xyz")[findblock.xyz] is a free (but sometimes unreliable) resource for finding block numbers corresponding to specific timestamps.
 3. *Receipt Retrieval*: For each transaction, the corresponding receipt is retrieved to access detailed information, something that is important for a more in-depth analysis of the transaction's execution and its effects on the blockchain state.
-4. *Event Matching*: The collected transactions are analyzed to identify events that are bridge-specific, which is crucial for transaction matching later on. This involves parsing the transaction data and receipts.
-5. *Transaction Matching*: Transactions are matched across different blockchains to identify #glspl("cctx"). This step is essential for understanding the flow of assets and data between chains and for analyzing interoperability patterns.
-6. *Data Storage*: The collected and processed data is stored in a structured format, such as a database or data warehouse, to facilitate efficient querying and analysis in later stages of the research.
+4. *Event Retrieval*: The collected transactions are analyzed to identify events that are bridge-specific, which is crucial for transaction matching later on. This involves parsing the transaction data and receipts.
+4. *Data Decoding*: The fields from the transactions and events are decoded to extract meaningful information, such as the involved addresses, amounts, and other relevant parameters. This step is essential for understanding the context and implications of each transaction.
+6. *Transaction Matching*: Transactions are matched across different blockchains to identify #glspl("cctx"). This step is essential for understanding the flow of assets and data between chains and for analyzing interoperability patterns.
+7. *Data Storage*: The collected and processed data is stored in a structured format, such as a database or data warehouse, to facilitate efficient querying and analysis in later stages of the research.
 
 == Prototype Implementation
 

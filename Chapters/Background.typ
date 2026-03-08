@@ -159,7 +159,7 @@ The second most used bridge that does not rely on _LayerZero_ is _Circle CCTP_ @
 1. An component on the chain of the source domain that emits a message.
 2. An off-chain service signs the message.
 3. The component on the chain of the destination domain receives the message and forwards the message to the recipient.
-_Circle CCTP_'s benefits are maximum flexibility for integrators, with support for EVM and non-EVM chains, compliance by maintaining a boundary between CCTP's message passing and application logic, and security by keeping the hook execution outside the core protocol.
+_Circle CCTP_'s benefits are maximum flexibility for integrators, with support for #gls("EVM") and non-#gls("EVM") chains, compliance by maintaining a boundary between CCTP's message passing and application logic, and security by keeping the hook execution outside the core protocol.
 
 == Privacy and Security of Interoperability
 The secure interoperation of different blockchains involves establishing a new security boundary that depends on the security of at least two existing networks and involves multiple design trade-offs.

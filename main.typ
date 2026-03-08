@@ -1,4 +1,10 @@
 #import "@preview/thesist:1.1.0": set-figure-numbering, thesis
+#import "@preview/zero:0.6.1": set-group
+
+#set-group(
+  size: 3,
+  separator: sym.space.thin,
+)
 
 /* SCROLL TO THE BOTTOM TO ADD CHAPTERS */
 

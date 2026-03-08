@@ -1,7 +1,7 @@
 {
     "tinymist.projectResolution": "lockDatabase",
     "editor.formatOnSave": true,
-    "cSpell.language": "en",
+    "cSpell.language": "en, pt_PT",
     "cSpell.enabledFileTypes": {
         "*": false,
         "typst": true
