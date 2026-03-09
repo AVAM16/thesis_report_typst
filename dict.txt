@@ -64,6 +64,7 @@ Saggese
 Satoshi
 SATP
 SGETH
+sqlx
 Stargate
 subfigure
 subfigures

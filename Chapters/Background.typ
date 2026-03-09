@@ -16,7 +16,7 @@ Blockchain is
 This technology was first conceptualized in 2008 @Satoshi:2008 and implemented in 2009 as the foundational architecture for Bitcoin. Since then, blockchain has evolved significantly, giving rise to various platforms and applications beyond cryptocurrencies, including smart contracts, decentralized finance (DeFi), and non-fungible tokens (NFTs). The decentralized nature of blockchain technology offers several advantages, such as enhanced security, transparency, and immutability. The following subsections provide an overview of concepts relevant to the data collection and various analysis techniques proposed in this document.
 
 
-== Types of Blockchains
+=== Types of Blockchains
 Blockchains are commonly classified by how nodes participate and how the network is managed. The three main types are @Wu:2025:
 - *Public Blockchains* are fully decentralized networks open to anyone. In contrast, we have permissioned networks @Ghosh:2021 that cover the next two types. All transaction records are transparent, and security is maintained through consensus mechanisms like Proof of Work (PoW) or Proof of Stake (PoS). Public blockchains offer maximum accessibility, where anyone can join or leave freely. Examples include Bitcoin and Ethereum.
 
@@ -24,7 +24,7 @@ Blockchains are commonly classified by how nodes participate and how the network
 
 - *Consortium Blockchains* are governed by a group of organizations. Participation requires permission, and consensus is achieved using efficient algorithms such as Byzantine Fault Tolerance (PBFT) or Delegated Proof of Stake (DPoS). Consortium blockchains balance privacy and transparency: members share transaction records, but some information remains hidden from outsiders. These blockchains are well-suited for supply chain management, collaborative finance, and healthcare data sharing.
 
-== Layer-two Solutions
+=== Layer-two Solutions
 #gls("L2") blockchain protocols are off-chain scaling solutions that operate atop #gls("L1") blockchains, aiming to improve scalability, reduce transaction costs, and enhance privacy while retaining the security guarantees of the underlying chain @Gudgeon:2020. #gls("L2") solutions can be classified into three main categories: payment channels, state channels, and rollups.
 
 Payment channels enable two or more parties to transact off-chain by locking funds in a smart contract on the #gls("L1"). Participants exchange signed messages representing payments, with only the channel's opening and closing settled on-chain. This approach minimizes on-chain interactions and supports high transaction throughput. Notable examples include the Lightning Network for Bitcoin and the Raiden Network for Ethereum.
@@ -37,7 +37,7 @@ Rollups aggregate multiple transactions into a single batch, which is then poste
 
 Commit chains are a novel off-chain scaling solution in which an untrusted and non-custodial operator commits the state of user account balances via constant-sized, periodic checkpoints @Khalil:2018. Users lock funds into blockchain smart contracts as collateral and transact outside the blockchain via accountable peer-to-peer messages, with disputes resolved through appropriate collateral redistribution on-chain. A key advantage of the commit-chain paradigm is that off-chain users can receive payments while being offline, and locked funds can be managed at constant communication costs, alleviating collateral fragmentation.
 
-== Total Value Locked (TVL)
+=== Total Value Locked (TVL)
 #gls("TVL") is the primary metric for assessing the economic scale and performance of Decentralized Finance (DeFi) protocols and the broader DeFi ecosystem. TVL measures the aggregate value of crypto assets deposited in the smart contracts that constitute a protocol. For clarity, DeFi protocols are smart-contract-based applications that provide financial services on-chain (examples include decentralized exchanges and lending platforms). Liquidity provision is a common DeFi activity where users deposit assets into a protocol-managed pool (a _"liquidity pool"_) so that other users can trade or borrow against those assets; in return, liquidity providers earn fees or rewards proportional to their share of the pool. The peer-to-pool model used by many DeFi systems contrasts with traditional peer-to-peer exchanges. Instead of matching two users directly, the protocol mediates interactions using pooled funds and algorithmic pricing.
 
 \ *TVL Aggregators and Computation Challenges* #h(1em)
@@ -161,7 +161,7 @@ The second most used bridge that does not rely on _LayerZero_ is _Circle CCTP_ @
 3. The component on the chain of the destination domain receives the message and forwards the message to the recipient.
 _Circle CCTP_'s benefits are maximum flexibility for integrators, with support for #gls("EVM") and non-#gls("EVM") chains, compliance by maintaining a boundary between CCTP's message passing and application logic, and security by keeping the hook execution outside the core protocol.
 
-== Privacy and Security of Interoperability
+=== Privacy and Security of Interoperability
 The secure interoperation of different blockchains involves establishing a new security boundary that depends on the security of at least two existing networks and involves multiple design trade-offs.
 White-hat hackers have been compensated over 20M USD through bug bounty programs, preventing potential losses of a staggering 1B USD @Andre:2024.
 
@@ -171,7 +171,7 @@ Theoretical vulnerabilities and 14 cross-chain bridge hacks were correlated, col
 
 This section serves as a motivation for the misbehavior detection proposed in the solution \ref{sec:misbehavior}. It highlights the critical need for robust security measures in cross-chain interoperability protocols, including detection and response capabilities that complement preventive measures; a focus on bridging vulnerabilities; recognition of the value of monitoring and bug-bounty programs; and the imperative to harden permissioned intermediary designs while exploring privacy-preserving approaches such as zero-knowledge proofs @Nguyen:2020.
 
-== Interoperability Performance Metrics
+=== Interoperability Performance Metrics
 Evaluating the performance of cross-chain interoperability protocols requires a comprehensive set of metrics that capture various aspects of system behavior, resource utilization, and user experience. The following metrics, derived from the Hephaestus framework @Hephaestus:2024, are commonly used to assess cross-chain transaction systems:
 
 \ *Transaction Throughput* #h(1em)

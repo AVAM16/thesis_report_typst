@@ -2,7 +2,6 @@
 #import "@preview/glossarium:0.5.10": gls, glspl
 
 = Data Collection
-
 Given that there is no standard methodology for collecting #glspl("cctx") data, the chosen method to move forward with this thesis was a transaction searcher using *Direct Node Access*. Other approaches were considered, but ignored for these reasons:
 - *Blockchain Data Aggregators*: Platforms such as _DeFiLlama_ and _Dune Analytics_ store and provide access to blockchain data, including #glspl("cctx"). These tools were used for research purposes, but they were not suitable for data collection due to their pricing models, curated data (which may not include all relevant transactions) and lack of real-time access.
 - *Bridge APIs*: Many interoperability protocols offer APIs that provide access to transaction data. However, these APIs often have limitations in terms of data granularity, rate limits, and may not provide comprehensive coverage of all cross-chain transactions. The data is also curated by the protocol developers, which may lead to biases or omissions in the dataset.
@@ -13,7 +12,6 @@ Given that there is no standard methodology for collecting #glspl("cctx") data, 
 This chapter will cover the research and implementation of the data collection infrastructure.
 
 == Data Collection Infrastructure
-
 The #gls("cctx") data collection infrastructure is designed to facilitate the gathering of comprehensive and accurate information across multiple blockchain networks and bridges. This infrastructure leverages *Direct Node Access* to ensure that all relevant transaction data is captured, providing a solid foundation for the subsequent analysis and evaluation of interoperability protocols and #gls("cctx") patterns. The infrastructure covers the following steps:
 1. *RPC Selection*: Choosing the appropriate Remote Procedure Call (RPC) endpoints for each blockchain network to ensure reliable and efficient access to transaction data. #link("https://chainlist.org")[chainlist.org] is a useful resource for finding free RPC endpoints.
 2. *Block Number Selection*: Obtaining the start and end block numbers for each network given timestamps for a search period. #link("https://api.findblock.xyz")[findblock.xyz] is a free (but sometimes unreliable) resource for finding block numbers corresponding to specific timestamps.
@@ -24,9 +22,13 @@ The #gls("cctx") data collection infrastructure is designed to facilitate the ga
 7. *Data Storage*: The collected and processed data is stored in a structured format, such as a database or data warehouse, to facilitate efficient querying and analysis in later stages of the research.
 
 == Prototype Implementation
+To test all these steps and to have a proof of concept, a prototype was implemented in _Rust_ using the _alloy_ library for Ethereum and _sqlx_ for database interactions. The prototype successfully collected and processed #gls("cctx") data for the _CCTP V2_ bridge, demonstrating the feasibility of the chosen approach and providing valuable insights into the data collection process.
 
-To test all these steps and to have a proof of concept, a prototype was implemented in _Rust_ using the _alloy_ library for Ethereum.
+The prototype followed a minimalistic approach, with `.toml` configuration files for each bridge and network, and a simple command-line interface for executing the data collection process. For each bridge, there was a specific implementation of the event retrieval and parsing logic, while the other steps were shared across all bridges. The prototype was designed to be modular and extensible, allowing for easy addition of new bridges and networks in the future.
+
+The prototype uses _PostgreSQL_ for data storage and is heavily parallelized to speed up the data collection process, specially with the use of free RPC endpoints, which are often rate-limited. But given the lack of maturity of this prototype, it was not used for the final data collection, which was done with a more mature and flexible implementation described in the next section.
+
+The code for the prototype can be found here: https://github.com
 
 == Final Implementation
-
-Given the success of the prototype, the final implementation was a modified version of #gls("XCDG") due to its maturity and flexibility. #gls("XCDG") was written in _Python_ and
+Given the success of the prototype, the final implementation was a modified version of #gls("XCDG") due to its maturity and flexibility. #gls("XCDG") was written in _Python_, uses _web3.py_ for interacting with the Ethereum blockchain and uses _SQLAlchemy_ for database interactions. Given that the project was 2 years old at the time of this thesis, some of the code was outdated and had to be modified, but the overall structure and design of the project was maintained.
