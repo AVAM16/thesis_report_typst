@@ -10,9 +10,9 @@ The conceptual foundations for interoperability were laid early. The earliest si
 
 The issue with most of the current cross-chain solutions and why new, trust-minimized solutions are being developed is a trade-off often called the _Interoperability Trilemma_ @Rafael:2024. It states that a cross-chain solution can have at most two of the following three properties:
 
-1. *Trustlessness*: The solution does not require trust in any third party.
-2. *Extensibility*: The solution can be extended to support new blockchains without significant changes.
-3. *Generalizability*: The solution can support a wide range of use cases and applications.
++ *Trustlessness*: The solution does not require trust in any third party.
++ *Extensibility*: The solution can be extended to support new blockchains without significant changes.
++ *Generalizability*: The solution can support a wide range of use cases and applications.
 
 #glspl("cctx") have become essential to the blockchain ecosystem, enabling asset transfers, data exchange, and communication between disparate networks. They enable decentralized finance (DeFi), cross-chain smart contracts (contracts that execute across multiple chains), and multi-chain decentralized applications (dApps). According to _DeFiLlama_, the total combined bridge inflows have exceeded USD 750 billion in 2025. #footnote[DeFiLlama bridge ranking: https://defillama.com/bridges]. _DeFiLlama_ is a popular blockchain analytics platform and is the largest #gls("TVL") aggregator for DeFi, according to its own reporting. The data is fully open-source and 473 chains are currently tracked. This platform is going to be used extensively in this document to obtain current statistics about cross-chain activity.
 

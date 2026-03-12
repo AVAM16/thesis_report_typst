@@ -1,9 +1,16 @@
 #import "@preview/thesist:1.1.0": set-figure-numbering, thesis
-#import "@preview/zero:0.6.1": set-group
+#import "@preview/zero:0.6.1": set-group, set-num
 
 #set-group(
   size: 3,
   separator: sym.space.thin,
+)
+
+#set-num(math: false)
+
+#show figure: set figure.caption(position: bottom)
+#show figure: set place(
+  clearance: 2.5em,
 )
 
 /* SCROLL TO THE BOTTOM TO ADD CHAPTERS */

@@ -13,13 +13,18 @@ This chapter will cover the research and implementation of the data collection i
 
 == Data Collection Infrastructure
 The #gls("cctx") data collection infrastructure is designed to facilitate the gathering of comprehensive and accurate information across multiple blockchain networks and bridges. This infrastructure leverages *Direct Node Access* to ensure that all relevant transaction data is captured, providing a solid foundation for the subsequent analysis and evaluation of interoperability protocols and #gls("cctx") patterns. The infrastructure covers the following steps:
-1. *RPC Selection*: Choosing the appropriate Remote Procedure Call (RPC) endpoints for each blockchain network to ensure reliable and efficient access to transaction data. #link("https://chainlist.org")[chainlist.org] is a useful resource for finding free RPC endpoints.
-2. *Block Number Selection*: Obtaining the start and end block numbers for each network given timestamps for a search period. #link("https://api.findblock.xyz")[findblock.xyz] is a free (but sometimes unreliable) resource for finding block numbers corresponding to specific timestamps.
-3. *Receipt Retrieval*: For each transaction, the corresponding receipt is retrieved to access detailed information, something that is important for a more in-depth analysis of the transaction's execution and its effects on the blockchain state.
-4. *Event Retrieval*: The collected transactions are analyzed to identify events that are bridge-specific, which is crucial for transaction matching later on. This involves parsing the transaction data and receipts.
-4. *Data Decoding*: The fields from the transactions and events are decoded to extract meaningful information, such as the involved addresses, amounts, and other relevant parameters. This step is essential for understanding the context and implications of each transaction.
-6. *Transaction Matching*: Transactions are matched across different blockchains to identify #glspl("cctx"). This step is essential for understanding the flow of assets and data between chains and for analyzing interoperability patterns.
-7. *Data Storage*: The collected and processed data is stored in a structured format, such as a database or data warehouse, to facilitate efficient querying and analysis in later stages of the research.
++ *RPC Selection*: Choosing the appropriate Remote Procedure Call (RPC) endpoints for each blockchain network to ensure reliable and efficient access to transaction data. #link("https://chainlist.org")[chainlist.org] is a useful resource for finding free RPC endpoints.
++ *Block Number Selection*: Obtaining the start and end block numbers for each network given timestamps for a search period. #link("https://api.findblock.xyz")[findblock.xyz] is a free (but sometimes unreliable) resource for finding block numbers corresponding to specific timestamps.
++ *Log Retrieval*: For each network, logs are retrieved for the specified block range, filtering for source or destination addresses that match the known contact addresses of the bridges being analyzed.
++ *Receipt Retrieval*: For each transaction, the corresponding receipt is retrieved to access detailed information, something that is important for a more in-depth analysis of the transaction's execution and its effects on the blockchain state.
++ *Event Retrieval*: The collected transactions are analyzed to identify events that are bridge-specific, which is crucial for transaction matching later on. This involves parsing the transaction data and receipts. A code snippet of the event retrieval and decoding logic for the _Circle CCTP V2_ bridge is in @rust-cctp-events.
++ *Data Decoding*: The fields from the transactions and events are decoded to extract meaningful information, such as the involved addresses, amounts, and other relevant parameters. This step is essential for understanding the context and implications of each transaction.
++ *Transaction Matching*: Transactions are matched across different blockchains to identify #glspl("cctx"). This step is essential for understanding the flow of assets and data between chains and for analyzing interoperability patterns.
++ *Data Storage*: The collected and processed data is stored in a structured format, such as a database, to facilitate efficient querying and analysis in later stages of the research.
+
+A pipeline that covers these steps is shown in @data-collection-pipeline.
+
+#figure(caption: [Data Collection Pipeline], image("../Diagrams/DataCollection.svg"))<data-collection-pipeline>
 
 == Prototype Implementation
 To test all these steps and to have a proof of concept, a prototype was implemented in _Rust_ using the _alloy_ library for Ethereum and _sqlx_ for database interactions. The prototype successfully collected and processed #gls("cctx") data for the _CCTP V2_ bridge, demonstrating the feasibility of the chosen approach and providing valuable insights into the data collection process.
@@ -31,4 +36,4 @@ The prototype uses _PostgreSQL_ for data storage and is heavily parallelized to 
 The code for the prototype can be found here: https://github.com
 
 == Final Implementation
-Given the success of the prototype, the final implementation was a modified version of #gls("XCDG") due to its maturity and flexibility. #gls("XCDG") was written in _Python_, uses _web3.py_ for interacting with the Ethereum blockchain and uses _SQLAlchemy_ for database interactions. Given that the project was 2 years old at the time of this thesis, some of the code was outdated and had to be modified, but the overall structure and design of the project was maintained.
+Given the success of the prototype, the final implementation was a modified version of #gls("XCDG") due to its maturity and flexibility. #gls("XCDG") was written in _Python_, uses _web3.py_ for interacting with the Ethereum blockchain and uses _SQLAlchemy_ for database interactions. Given that the project was 2 years old at the time of this thesis, some of the code was outdated and had to be modified, but the overall structure and design of the project was maintained. The updated project is available here: https://github.com/XChainDataGen/XChainDataGen.

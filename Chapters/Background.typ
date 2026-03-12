@@ -156,9 +156,9 @@ The LayerZero protocol operates through four distinct steps. First, a smart cont
 LayerZero's design emphasizes security and flexibility through immutable and permissionless Endpoint contracts, ensuring protocol integrity across diverse blockchain environments. The protocol is VM-agnostic, supporting various execution environments including Solidity on Ethereum, Rust on Solana, Move on Aptos and Hyperliquid. Each channel maintains an independent message sequence, enabling multiple applications to communicate across the same chain pairs without interference, providing both scalability and flexibility in cross-chain solution design.
 
 The second most used bridge that does not rely on _LayerZero_ is _Circle CCTP_ @CCTP:2025, also a messaging protocol, more specifically, the second version (V2). It facilitates the native burning and minting of USDC and consists of the following three steps:
-1. An component on the chain of the source domain that emits a message.
-2. An off-chain service signs the message.
-3. The component on the chain of the destination domain receives the message and forwards the message to the recipient.
++ An component on the chain of the source domain that emits a message.
++ An off-chain service signs the message.
++ The component on the chain of the destination domain receives the message and forwards the message to the recipient.
 _Circle CCTP_'s benefits are maximum flexibility for integrators, with support for #gls("EVM") and non-#gls("EVM") chains, compliance by maintaining a boundary between CCTP's message passing and application logic, and security by keeping the hook execution outside the core protocol.
 
 === Privacy and Security of Interoperability

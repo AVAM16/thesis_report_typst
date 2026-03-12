@@ -8,9 +8,9 @@
 #codly(languages: codly-languages)
 #let events = read("../Code/events.rs")
 #figure(
-  caption: [_CCTP_ event retrieval and parsing logic],
+  caption: [_CCTP V2_ event retrieval and parsing logic],
 )[
   #text(size: 6.9pt, raw(events, lang: "rust", block: true))
-]
+] <rust-cctp-events>
 
 #codly-disable()

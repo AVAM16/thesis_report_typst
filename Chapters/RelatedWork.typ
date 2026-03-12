@@ -9,7 +9,7 @@ These related works were obtained through an extensive literature review using a
 
 == XChainDataGen <sec:xchaindatagen>
 _#gls("XCDG")_ @Andre:2025 is a modular and extensible framework to extract cross-chain data from blockchains and generate datasets of cross-chain transactions. A command line interface is provided with two possible options: extract and generate. The framework, at the time of writing, supports 8 bridges deployed across 11 blockchains. The supported bridges are the following:
-- CCTP by Circle
+- CCTP V1 by Circle
 - CCIP by Chainlink
 - Stargate Finance (taxi mode, bus mode, hydra mode and cross-chain swaps)
 - Omnibridge
