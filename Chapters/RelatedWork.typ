@@ -83,7 +83,7 @@ The dataset was crawled from Multichain, which is now defunct. The initial crawl
 
 CrossAAD addresses several unique challenges in cross-chain abnormal account detection. The decentralized nature of cross-chain transactions, heterogeneous address formats, and non-uniform asset values complicate the identification of suspicious behavior. The authors employ manual feature engineering to mitigate data imbalance and improve predictive accuracy. Nineteen statistical features are extracted for each account, including transaction frequency, asset flow, and timing metrics, with all asset values normalized to Ether for consistency. The final XGBoost model demonstrates robust performance, achieving moderate precision and recall on both normal and abnormal labels. The framework is extensible and can be adapted to other cross-chain bridges and transaction types.
 \ The core constraints limiting the scope and impact of this study include:
-- The dataset is limited to Multichain, a bridge that is no longer operational as of October 2025. Other APIs can be used now, such as https://scan.layerzero-api.com, which provides similar capabilities. Each bridge API has its own characteristics, so a future Data Collection component needs to adapt to them.
+- The dataset is limited to Multichain, a bridge that is no longer operational as of October 2025. Other #gls("api")s can be used now, such as https://scan.layerzero-api.com, which provides similar capabilities. Each bridge #gls("api") has its own characteristics, so a future Data Collection component needs to adapt to them.
 - Classic ML models such as SVM, Logistic Regression, Random Forest, and XGBoost are utilized in the paper, but deep learning approaches could potentially improve performance.
 
 == BlockMap <sec:blockmap>
@@ -102,7 +102,7 @@ They design algorithms to identify and correlate these events across chains, ove
 
 The authors used blockchain explorers, such as Chainbase or Etherscan, as their primary data source due to their comprehensive coverage and standardized access to on-chain events across multiple blockchains. Explorers aggregate transaction records, event logs, and token movements, enabling researchers to reconstruct cross-chain flows with high fidelity. This approach was optimal because explorers provide reliable, up-to-date, and publicly accessible data, overcoming the challenges posed by heterogeneous ledger formats and inconsistent timestamping. In contrast, using Go-Ethereum nodes requires multiple requests to the node, which can lead to network congestion and significant data delays, regardless of whether using self-hosted or third-party nodes. Maintaining Go-Ethereum nodes across several blockchains also incurs high storage costs.
 
-Furthermore, both explorers and Geth nodes can suffer from data integrity issues: network request failures, API rate limits, and excessive query frequency may result in missing or erroneous data. To mitigate these issues, when a `Tx_in` cannot be matched, the authors calculate the corresponding block range on the source chain and initiate repetitive collection with Geth nodes. During this process, they discovered significant data inaccuracies in Chainbase, which were reported and confirmed by the Chainbase team. Overall, explorers offer the best trade-off for large-scale cross-chain data collection, but careful validation and fallback mechanisms are necessary to ensure data completeness and accuracy.
+Furthermore, both explorers and Geth nodes can suffer from data integrity issues: network request failures, #gls("api") rate limits, and excessive query frequency may result in missing or erroneous data. To mitigate these issues, when a `Tx_in` cannot be matched, the authors calculate the corresponding block range on the source chain and initiate repetitive collection with Geth nodes. During this process, they discovered significant data inaccuracies in Chainbase, which were reported and confirmed by the Chainbase team. Overall, explorers offer the best trade-off for large-scale cross-chain data collection, but careful validation and fallback mechanisms are necessary to ensure data completeness and accuracy.
 
 The study provides detailed insights into token usage. They identify that stablecoins dominate the ecosystem: USD Coin (USDC) accounts for 18.7 million cross-chain transactions, Tether (USDT) for 8.6 million, and Binance USD (BUSD) for 677K. Other major tokens include Stargate Ether Vault (SGETH, 7.6M), Wrapped Ether (WETH, 7M), and Dai (DAI, 608K). Overall, USDC, USDT, and WETH are the most frequently bridged assets across blockchains. In terms of value, USDC transfers reached daily peaks of 36.67M USD, while WETH and USDT recorded 40.82M USD and 24.69M USD respectively. A single BUSD-USDC channel alone processed 248 million transfers worth over 195B USD in five months of 2023, of which 2.9B USD (1.5%) were cross-chain.
 
@@ -129,7 +129,7 @@ To compare the related work presented, the following Table @related_work summari
   caption: [Comparison of Related Work: Key Characteristics and Trade-offs],
   placement: none,
 )[
-  #set par(leading: 0.5em)
+  #set par(leading: 0.5em, justify: false)
   #set text(size: 7pt, hyphenate: false)
   #set table(fill: (x, y) => if y == 0 { gray })
   #table(

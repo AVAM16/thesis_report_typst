@@ -3,8 +3,8 @@
 
 = Data Collection
 Given that there is no standard methodology for collecting #glspl("cctx") data, the chosen method to move forward with this thesis was a transaction searcher using *Direct Node Access*. Other approaches were considered, but ignored for these reasons:
-- *Blockchain Data Aggregators*: Platforms such as _DeFiLlama_ and _Dune Analytics_ store and provide access to blockchain data, including #glspl("cctx"). These tools were used for research purposes, but they were not suitable for data collection due to their pricing models, curated data (which may not include all relevant transactions) and lack of real-time access.
-- *Bridge APIs*: Many interoperability protocols offer APIs that provide access to transaction data. However, these APIs often have limitations in terms of data granularity, rate limits, and may not provide comprehensive coverage of all cross-chain transactions. The data is also curated by the protocol developers, which may lead to biases or omissions in the dataset.
+- *Blockchain Data Aggregators*: Platforms such as _DeFiLlama_ and _Dune Analytics_ store and provide access to blockchain data, including #glspl("cctx"). These tools were used for research purposes, but they were not suitable for data collection due to their pricing models, curated data (which may not include all relevant transactions) and lack of real-time access. These limitations were also reported by other researchers in the field, such as _Benchmarking Blockchain Bridge Aggregators_ @Shankar:2024 where even dedicated bridge aggregators (designed to unify cross-chain protocols) rely on proprietary routing #gls("api")s that do not operate in real-time and the benchmarking revealed that #gls("api")-based aggregators can experience downtime are not always available.
+- *Bridge #gls("api")s*: Many interoperability protocols offer #gls("api")s that provide access to transaction data. However, these #gls("api")s often have limitations in terms of data granularity, rate limits, and may not provide comprehensive coverage of all cross-chain transactions. The data is also curated by the protocol developers, which may lead to biases or omissions in the dataset.
 - *Blockchain Explorers*: Public blockchain explorers such as _Etherscan_ and _Arbiscan_ allow users to search for transactions, including #glspl("cctx"). However, issues with this approach are common with *Blockchain Data Aggregators*.
 
 *Direct Node Access* involves connecting directly to the nodes of the blockchains involved in #glspl("cctx"). This method allows for comprehensive data collection, as it provides access to all transaction data without relying on third-party services. It covers #gls("EVM") and Solana blockchains, which are the most relevant for this thesis. The main drawback of this approach is the complexity of implementation and the need for significant computational resources to process and store the data.
@@ -24,7 +24,10 @@ The #gls("cctx") data collection infrastructure is designed to facilitate the ga
 
 A pipeline that covers these steps is shown in @data-collection-pipeline.
 
-#figure(caption: [Data Collection Pipeline], image("../Diagrams/DataCollection.svg"))<data-collection-pipeline>
+#figure(caption: [Data Collection Pipeline], image(
+  "../Diagrams/DataCollection.svg",
+  width: 80%,
+))<data-collection-pipeline>
 
 == Prototype Implementation
 To test all these steps and to have a proof of concept, a prototype was implemented in _Rust_ using the _alloy_ library for Ethereum and _sqlx_ for database interactions. The prototype successfully collected and processed #gls("cctx") data for the _CCTP V2_ bridge, demonstrating the feasibility of the chosen approach and providing valuable insights into the data collection process.
@@ -33,7 +36,15 @@ The prototype followed a minimalistic approach, with `.toml` configuration files
 
 The prototype uses _PostgreSQL_ for data storage and is heavily parallelized to speed up the data collection process, specially with the use of free RPC endpoints, which are often rate-limited. But given the lack of maturity of this prototype, it was not used for the final data collection, which was done with a more mature and flexible implementation described in the next section.
 
+To identify and decode smart contract events, the prototype relies on _Solidity_ source code with the corresponding event definitions. This avoids the need for a manual insertion of #gls("abi")s, which can be error-prone and time-consuming. It also avoids searching for topic hashes of events.
+
 The code for the prototype can be found here: https://github.com
 
 == Final Implementation
-Given the success of the prototype, the final implementation was a modified version of #gls("XCDG") due to its maturity and flexibility. #gls("XCDG") was written in _Python_, uses _web3.py_ for interacting with the Ethereum blockchain and uses _SQLAlchemy_ for database interactions. Given that the project was 2 years old at the time of this thesis, some of the code was outdated and had to be modified, but the overall structure and design of the project was maintained. The updated project is available here: https://github.com/XChainDataGen/XChainDataGen.
+Given the success of the prototype, the final implementation was a modified version of #gls("XCDG") due to its maturity and flexibility. #gls("XCDG") was written in _Python_, uses _web3.py_ for interacting with the Ethereum blockchain and uses _SQLAlchemy_ for database interactions. Given that the project was 2 years old at the time of this thesis, some of the code was outdated and had to be modified, but the overall structure and design of the project was maintained.
+
+To start testing with data produced by #gls("XCDG"), a #link("https://zenodo.org/records/15341722")[dataset] was used, which contains data from June to December 2024 for the _CCTP_, _CCIP_, _ACROSS_ and _STARGATE_ (both BUS and OFT) bridges. The dataset was in the `.dump` format, which is a text format used for PostgreSQL database dumps. The data was imported into a local PostgreSQL database.
+
+The dataset was then processed and normalized into a `Neo4j` graph database, which is more suitable for analyzing the relationships between transactions and addresses in the context of #glspl("cctx"). Addresses in blockchains were mapped into nodes named `User`, while transactions were mapped into directed relationships named `SENT`. The resulting graph database contains over 3 million nodes and 7 million relationships, providing a large dataset for analyzing interoperability patterns and evaluating the performance of different protocols. @into-neo4j shows the pipeline for processing and normalizing the data into `Neo4j`.
+
+#figure(caption: [PostgreSQL into Neo4j], image("../Diagrams/IntoNeo4j.pdf", width: 80%))<into-neo4j>

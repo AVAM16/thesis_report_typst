@@ -54,6 +54,18 @@
     longplural: "Cross-Chain Transactions",
     description: "A transaction that involves assets or data moving between different blockchain networks",
   ),
+  (
+    key: "abi",
+    short: "ABI",
+    long: "Application Binary Interface",
+    description: "It is a set of rules and protocols that defines how software components should interact with each other.",
+  ),
+  (
+    key: "api",
+    short: "API",
+    long: "Application Programming Interface",
+    description: "A set of rules and protocols for building and interacting with software applications, allowing different software systems to communicate with each other.",
+  ),
 )
 
 #let symbols-glossary = (
