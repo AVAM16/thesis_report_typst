@@ -1,5 +1,6 @@
 #import "@preview/thesist:1.1.0": flex-caption, subfigure-grid
 #import "@preview/glossarium:0.5.10": gls, glspl
+#import "@preview/zero:0.6.1": num
 
 = Data Collection
 Given that there is no standard methodology for collecting #glspl("cctx") data, the chosen method to move forward with this thesis was a transaction searcher using *Direct Node Access*. Other approaches were considered, but ignored for these reasons:
@@ -40,11 +41,60 @@ To identify and decode smart contract events, the prototype relies on _Solidity_
 
 The code for the prototype can be found here: https://github.com
 
-== Final Implementation
+== Final Implementation <sec:final-implementation>
 Given the success of the prototype, the final implementation was a modified version of #gls("XCDG") due to its maturity and flexibility. #gls("XCDG") was written in _Python_, uses _web3.py_ for interacting with the Ethereum blockchain and uses _SQLAlchemy_ for database interactions. Given that the project was 2 years old at the time of this thesis, some of the code was outdated and had to be modified, but the overall structure and design of the project was maintained.
 
-To start testing with data produced by #gls("XCDG"), a #link("https://zenodo.org/records/15341722")[dataset] was used, which contains data from June to December 2024 for the _CCTP_, _CCIP_, _ACROSS_ and _STARGATE_ (both BUS and OFT) bridges. The dataset was in the `.dump` format, which is a text format used for PostgreSQL database dumps. The data was imported into a local PostgreSQL database.
+To start testing with data produced by #gls("XCDG"), a #link("https://zenodo.org/records/15341722")[dataset] was used, which contains data from June to December 2024  covering #num[11285753] #glspl("cctx") that moved over 28 billion USD in these following bridges:
+- _CCTP_ by _Circle_
+- _CCIP_ by _Chainlink_
+- _Across Protocol_
+- _Stargate Finance_ (both _Bus_ and _Taxi_ modes)
+
+and these blockchains:
+#align(center)[#grid(
+    columns: 4,
+    align: left,
+    gutter: 4em,
+    [
+      - _Ethereum_
+      - _Avalanche_
+      - _BNB_
+    ],
+    [
+      - _Base_
+      - _Linea_
+      - _Scroll_
+    ],
+    [
+      - _Optimism_
+      - _Arbitrum_
+      - _Polygon_
+    ],
+    [
+      - _Ronin_
+      - _Gnosis_
+    ],
+  )
+]
+
+The dataset was in the `.dump` format, which is a text format used for PostgreSQL database dumps. The data was imported into a local PostgreSQL database. On #gls("MyPC"), the import process took around 11 minutes.
 
 The dataset was then processed and normalized into a `Neo4j` graph database, which is more suitable for analyzing the relationships between transactions and addresses in the context of #glspl("cctx"). Addresses in blockchains were mapped into nodes named `User`, while transactions were mapped into directed relationships named `SENT`. The resulting graph database contains over 3 million nodes and 7 million relationships, providing a large dataset for analyzing interoperability patterns and evaluating the performance of different protocols. @into-neo4j shows the pipeline for processing and normalizing the data into `Neo4j`.
 
 #figure(caption: [PostgreSQL into Neo4j], image("../Diagrams/IntoNeo4j.pdf", width: 80%))<into-neo4j>
+
+In @into-neo4j, we can see that a `User` has the following properties:
+- `address`: The blockchain address of the user.
+- `blockchain`: The blockchain network the user is on (Ethereum, Arbitrum, Base, etc.).
+
+The `SENT` relationship has the following properties:
+- `amount_usd`: The amount of the transaction in USD.
+- `src_timestamp`: The timestamp of the transaction on the source blockchain.
+- `dst_timestamp`: The timestamp of the transaction on the destination blockchain.
+- `src_fee_usd`: The fee paid for the transaction on the source blockchain in USD.
+- `dst_fee_usd`: The fee paid for the transaction on the destination blockchain in USD
+- `src_transaction_hash`: The hash of the transaction on the source blockchain.
+- `dst_transaction_hash`: The hash of the transaction on the destination blockchain.
+- `bridge`: The bridge used for the transaction.
+
+The Stargate Bus bridge was not included in the dataset, as it groups multiple transactions into a single one, which makes it hard to analyze the individual transactions and their patterns. Transferring the data into `Neo4j` took less than 5 minutes due to the use of `Neo4j`'s batch import tool, which is optimized for large data imports and `pandas` for efficient data manipulation.

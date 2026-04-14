@@ -13,6 +13,11 @@
     short: "XChainDataGen",
     description: "A tool to extract cross-chain data from blockchains and generate datasets of cross-chain transactions ",
   ),
+  (
+    key: "MyPC",
+    short: "my Personal Computer",
+    description: "AMD Ryzen 7 7840HS, 16GB RAM, 8GB SWAP, 1TB NVMe SSD, running Arch Linux with Kernel Linux 6.19.11-arch1-1",
+  ),
 )
 
 #let abbreviations-glossary = (
@@ -84,6 +89,6 @@
 #register-glossary(abbreviations-glossary)
 #print-glossary(abbreviations-glossary)
 
-== Symbols
-#register-glossary(symbols-glossary)
-#print-glossary(symbols-glossary)
+// == Symbols
+// #register-glossary(symbols-glossary)
+// #print-glossary(symbols-glossary)
