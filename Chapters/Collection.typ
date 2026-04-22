@@ -79,7 +79,7 @@ and these blockchains:
 
 The dataset was in the `.dump` format, which is a text format used for PostgreSQL database dumps. The data was imported into a local PostgreSQL database. On #gls("MyPC"), the import process took around 11 minutes.
 
-The dataset was then processed and normalized into a `Neo4j` graph database, which is more suitable for analyzing the relationships between transactions and addresses in the context of #glspl("cctx"). Addresses in blockchains were mapped into nodes named `User`, while transactions were mapped into directed relationships named `SENT`. The resulting graph database contains over 3 million nodes and 7 million relationships, providing a large dataset for analyzing interoperability patterns and evaluating the performance of different protocols. @into-neo4j shows the pipeline for processing and normalizing the data into `Neo4j`.
+The dataset was then processed and normalized into a `Neo4j` graph database, which is more suitable for analyzing the relationships between transactions and addresses in the context of #glspl("cctx"). Addresses in blockchains were mapped into nodes named `User`, while transactions were mapped into directed relationships named `SENT`. The resulting graph database contains *#num[3612029]* nodes (Users: unique `address + blockchain`) and *#num[7759703]* directed relationships (`SENT` #glspl("cctx")), providing a large dataset for analyzing interoperability patterns and evaluating the performance of different protocols. @into-neo4j shows the pipeline for processing and normalizing the data into `Neo4j`.
 
 #figure(caption: [PostgreSQL into Neo4j], image("../Diagrams/IntoNeo4j.pdf", width: 80%))<into-neo4j>
 
@@ -92,7 +92,7 @@ The `SENT` relationship has the following properties:
 - `src_timestamp`: The timestamp of the transaction on the source blockchain.
 - `dst_timestamp`: The timestamp of the transaction on the destination blockchain.
 - `src_fee_usd`: The fee paid for the transaction on the source blockchain in USD.
-- `dst_fee_usd`: The fee paid for the transaction on the destination blockchain in USD
+- `dst_fee_usd`: The fee paid for the transaction on the destination blockchain in USD.
 - `src_transaction_hash`: The hash of the transaction on the source blockchain.
 - `dst_transaction_hash`: The hash of the transaction on the destination blockchain.
 - `bridge`: The bridge used for the transaction.

@@ -1,5 +1,5 @@
 #import "@preview/thesist:1.1.0": set-figure-numbering, thesis
-#import "@preview/zero:0.6.1": set-group, set-num
+#import "@preview/zero:0.6.1": set-group, set-num, set-round
 
 #set-group(
   size: 3,
@@ -7,6 +7,8 @@
 )
 
 #set-num(math: false)
+
+#set-round(mode: "places", precision: 3, pad: false)
 
 #show figure: set figure.caption(position: bottom)
 #show figure: set place(
