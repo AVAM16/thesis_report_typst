@@ -17,7 +17,21 @@ An heuristic needed to be defined to identify potential cross-chain mixing patte
 To find potential cross-chain mixing paths in the dataset, we can use Neo4j's _Cypher_ query language to search for transaction paths that meet the defined heuristic criteria. Neo4j's _APOC_ library #footnote[https://neo4j.com/labs/apoc/] provides the _Expand paths with config_ procedure, which allows us to efficiently explore transaction paths in the graph database with length between $x$ and $y$, with $x in [0, y[ " and" y in ]x, infinity[$ .
 
 === Performance Evaluation
-After adjusting the heuristic parameters defined in the @sec:cross-chain-mixing-detection, we can find the number of potential cross-chain mixing paths in the dataset.
+After adjusting the heuristic parameters defined in the @sec:cross-chain-mixing-detection, we can find the number of potential cross-chain mixing paths in the dataset. With the parameters set to:
+- `min_hops`: 3,
+- `max_hops`: -1 (no maximum)
+- `min_distinct_bridges`: 2
+- `max_time_diff`: 24 $times$ 60 $times$ 60 = 86400 seconds (1 day)
+- `max_amount_variation`: 1000
+
+We run the Cypher query available in @cypher-obfuscating and find *221* potential cross-chain mixing paths in the dataset. The maximum path length is *43* hops and the maximum number of different bridges used in a path is *3*. The distribution of potential cross-chain mixing paths by source and destination chains can be visualized in a heatmap, as shown in @obfuscating_transactions_heatmap.
+
+#figure(
+  caption: [Heatmap showing the distribution of potential cross-chain mixing paths by source and destination chains.],
+  image("../Images/obfuscating_transactions_heatmap.svg", width: 80%),
+) <obfuscating_transactions_heatmap>
+
+As we can see in @obfuscating_transactions_heatmap, the most common start and end pairs for potential cross-chain mixing paths are from Base to Arbitrum and from Arbitrum to Arbitrum. This suggests that these chain pairs may be particularly popular for cross-chain mixing activities in the dataset. However, it is important to note that these findings are based on the defined heuristic and may not capture all potential cross-chain mixing paths, nor do they confirm that the identified paths are indeed involved in mixing activities. Further analysis and investigation would be needed to validate these findings and understand the underlying behaviors.
 
 == Artificial Cross-Chain Transaction Detection
 To inflate #gls("TVL") or create the illusion of activity on a bridge, some actors may perform artificial cross-chain transactions, which involve moving assets back and forth between chains without any real economic purpose. Detecting artificial cross-chain transactions is important for maintaining the integrity of blockchain ecosystems and preventing fraudulent activities. This detection can be performed by community detection algorithms. In the next subsections, various community detection algorithms are explored, all of them present on the _Graph Data Science_ library of Neo4j #footnote[https://neo4j.com/docs/graph-data-science/current/algorithms/community/]. Before applying the algorithms, we defined that no community should have more than 5000 nodes, as we consider that communities larger than that are unlikely to be involved in artificial cross-chain transactions. This threshold can be adjusted based on the specific characteristics of the dataset and the goals of the analysis.
@@ -26,6 +40,34 @@ To inflate #gls("TVL") or create the illusion of activity on a bridge, some acto
 Strongly Connected Components (SCC) are subgraphs in which every node is reachable from every other node. This algorithm @Mehlhorn:2017 fits well for detecting artificial cross-chain transactions, as it has a low false positive rate, meaning that it is less likely to incorrectly identify legitimate transactions as artificial. Given that the moved amounts are substantial, those amounts are never completely lost, but rather moved back and forth between chains, which creates a strongly connected component in the transaction graph. However, this algorithm has a high false negative rate, meaning that it may fail to identify some artificial transactions that do not form strongly connected components.
 
 After doing this analysis, we found *#num[34655]* strongly connected components. The biggest strongly connected component (no community crossed the 5000 node threshold) contains *#num[194]* nodes and *#num[x]* edges.
+
+We then analyzed, for the top 500 strongly connected components by number of nodes, the relationship between the number of nodes and the total moved value in USD for all the transactions in the component. The results of this analysis can be found in @scc_nodes_vs_moved_value, which shows a scatter plot of the number of nodes and the total moved value in USD (in $log$ Scale) for the top 500 strongly connected components.
+
+@scc_nodes_vs_moved_value showcases that most of the top 500 strongly connected components are relatively small in terms of the number of nodes, but they can still contain widely varying total moved values. Larger strongly connected components do not necessarily correspond to higher total moved values, which suggests that the size of a strongly connected component is not a strong predictor of the total moved value.
+
+#figure(
+  caption: [Scatter plot showing the relationship between the number of nodes and the total moved value in USD for the top 500 strongly connected components.],
+  image("../Images/total_transaction_volume_vs_SCC_500_community_size.png", width: 90%),
+) <scc_nodes_vs_moved_value>
+
+To scientifically test the performance of the SCC algorithm in detecting artificial #glspl("cctx"), we evaluated the structural isolation of the detected networks using a conductance sweep analysis. Because obfuscation rings and fraudulent networks typically limit their exposure to the broader graph, their true communities should exhibit low conductance—meaning the vast majority of their transaction volume is strictly internal. To verify this, we took the core loops identified by the SCC algorithm, expanded them to include their immediate 1-hop neighborhoods (to minimize computational complexity), and ranked the nodes using Personalized PageRank @Brin:1998. PageRank assigns a higher score to nodes that receive more weighted transaction flow from the SCC core.
+
+In this implementation, the PageRank update is:
+
+$
+  "PR"(A) = (1-d) + d ("PR"(T_1)/C(T_1) + ... + "PR"(T_n)/C(T_n))
+$
+
+Where $d$ is the damping factor, set to 0.85 as per the original PageRank paper. $C(A)$ is the number of links from node $A$. Page $A$ has pages $T_1$ to $T_n$ which point to it.
+
+By iteratively calculating the conductance across these clusters, we can plot a profile that reveals the optimal mathematical boundary of each suspected fraud community. @scc_conductance_sweep shows the average conductance sweep profile for the top 500 strongly connected components. The x-axis represents the percentage of nodes in the cluster, and the y-axis represents the average conductance value.
+
+This approach follows the local graph partitioning framework of @Andersen:2007, which proposed using personalized PageRank sweeps in directed graphs to find sets of small conductance. The theoretical foundations for diffusion-based rankings are rooted in concepts such as the heat kernel PageRank @Chung:2007, but, in practice, personalized PageRank serves as an effective and computationally efficient substitute that produces high quality cuts.
+
+#figure(
+  caption: [Conductance sweep analysis for the Top 500 strongly connected components. The x-axis represents the percentage of nodes in cluster, and the y-axis represents the average conductance value.],
+  image("../Images/average_conductance_sweep_profile_scc.png"),
+) <scc_conductance_sweep>
 
 === Louvain
 Louvain is a community detection algorithm that optimizes modularity, which measures the density of edges within communities compared to edges between communities. This algorithm @Lu:2015 is a hierarchical clustering algorithm and a popular choice for community detection in large graphs due to its efficiency and scalability

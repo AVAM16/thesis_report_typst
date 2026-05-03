@@ -21,6 +21,7 @@ Chainswap
 codly
 crossaad
 crossalert
+CTTP
 Datalog
 Defi
 findblock
@@ -43,6 +44,7 @@ Jakob
 Khalil
 layerzero
 Levyathan
+Linea
 longplural
 madje
 Mehlhorn
@@ -61,6 +63,7 @@ Pupo
 Qubit
 Raiden
 Ronin
+Ryzen
 Saggese
 Satoshi
 SATP

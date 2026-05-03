@@ -157,3 +157,4 @@
 
 // Add appendices here
 #include "Chapters/Appendix-A.typ"
+#include "Chapters/Appendix-B.typ"

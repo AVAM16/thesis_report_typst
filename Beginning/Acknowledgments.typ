@@ -2,4 +2,4 @@
 
 #lorem(150)
 
-#lorem(30)
+Many thanks to the professor Alexandre Francisco, who helped me with Graph Theory and the implementation of the algorithms.
