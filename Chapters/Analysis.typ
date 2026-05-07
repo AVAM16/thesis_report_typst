@@ -36,10 +36,12 @@ As we can see in @obfuscating_transactions_heatmap, the most common start and en
 == Artificial Cross-Chain Transaction Detection
 To inflate #gls("TVL") or create the illusion of activity on a bridge, some actors may perform artificial cross-chain transactions, which involve moving assets back and forth between chains without any real economic purpose. Detecting artificial cross-chain transactions is important for maintaining the integrity of blockchain ecosystems and preventing fraudulent activities. This detection can be performed by community detection algorithms. In the next subsections, various community detection algorithms are explored, all of them present on the _Graph Data Science_ library of Neo4j #footnote[https://neo4j.com/docs/graph-data-science/current/algorithms/community/]. Before applying the algorithms, we defined that no community should have more than 5000 nodes, as we consider that communities larger than that are unlikely to be involved in artificial cross-chain transactions. This threshold can be adjusted based on the specific characteristics of the dataset and the goals of the analysis.
 
+This analysis is purely non-supervised, meaning that we do not have any labeled data to train a model. Instead, we rely on the structural properties of the transaction graph to identify potential artificial cross-chain transactions. Therefore, the choice of community detection algorithm is crucial, as it can significantly impact the results of the analysis. Otherwise, we could have used a supervised learning approach, where we would need to label a subset of the data as artificial or not, and then train a model to classify the transactions.
+
 === Strongly Connected Components
 Strongly Connected Components (SCC) are subgraphs in which every node is reachable from every other node. This algorithm @Mehlhorn:2017 fits well for detecting artificial cross-chain transactions, as it has a low false positive rate, meaning that it is less likely to incorrectly identify legitimate transactions as artificial. Given that the moved amounts are substantial, those amounts are never completely lost, but rather moved back and forth between chains, which creates a strongly connected component in the transaction graph. However, this algorithm has a high false negative rate, meaning that it may fail to identify some artificial transactions that do not form strongly connected components.
 
-After doing this analysis, we found *#num[34655]* strongly connected components. The biggest strongly connected component (no community crossed the 5000 node threshold) contains *#num[194]* nodes and *#num[x]* edges.
+After doing this analysis, we found *#num[34655]* strongly connected components. The biggest strongly connected component (no community crossed the 5000 node threshold) contains *#num[194]* nodes and *#num[337]* edges.
 
 We then analyzed, for the top 500 strongly connected components by number of nodes, the relationship between the number of nodes and the total moved value in USD for all the transactions in the component. The results of this analysis can be found in @scc_nodes_vs_moved_value, which shows a scatter plot of the number of nodes and the total moved value in USD (in $log$ Scale) for the top 500 strongly connected components.
 
@@ -52,32 +54,80 @@ We then analyzed, for the top 500 strongly connected components by number of nod
 
 To scientifically test the performance of the SCC algorithm in detecting artificial #glspl("cctx"), we evaluated the structural isolation of the detected networks using a conductance sweep analysis. Because obfuscation rings and fraudulent networks typically limit their exposure to the broader graph, their true communities should exhibit low conductance—meaning the vast majority of their transaction volume is strictly internal. To verify this, we took the core loops identified by the SCC algorithm, expanded them to include their immediate 1-hop neighborhoods (to minimize computational complexity), and ranked the nodes using Personalized PageRank @Brin:1998. PageRank assigns a higher score to nodes that receive more weighted transaction flow from the SCC core.
 
-In this implementation, the PageRank update is:
+In this implementation, the Personalized PageRank update for a node $A$ can be expressed as:
 
 $
-  "PR"(A) = (1-d) + d ("PR"(T_1)/C(T_1) + ... + "PR"(T_n)/C(T_n))
+  "PR"(A) = (1-d)v_A + d sum_(T in M_A) "PR"(T)/C(T)
 $
 
-Where $d$ is the damping factor, set to 0.85 as per the original PageRank paper. $C(A)$ is the number of links from node $A$. Page $A$ has pages $T_1$ to $T_n$ which point to it.
+Where $d$ is the damping factor, set to 0.85 as per the original PageRank paper. $M_A$ is the set of nodes pointing to $A$, and $C(T)$ is the out-degree of node $T$. The crucial difference from standard PageRank is the personalization vector $v_A$. In our case, $v_A = 1 slash abs(S)$ if node $A$ belongs to our original SCC core $S$, and $v_A = 0$ otherwise. This ensures that the random walk constantly restarts within the suspected community, keeping the highest scores localized strictly to the relevant neighborhood.
 
-By iteratively calculating the conductance across these clusters, we can plot a profile that reveals the optimal mathematical boundary of each suspected fraud community. @scc_conductance_sweep shows the average conductance sweep profile for the top 500 strongly connected components. The x-axis represents the percentage of nodes in the cluster, and the y-axis represents the average conductance value.
+By iteratively calculating the conductance across these clusters, we can plot a profile that reveals the optimal mathematical boundary of each suspected fraud community.
+
+Conductance($Phi$) evaluates the proportion of a cluster's transaction volume that leaks outside of its boundaries. For a given set of nodes $S$, the conductance is defined as:
+
+$
+  Phi(S) = "Cut"(S) / "Vol"(S)
+$
+
+Where:
+- $"Cut"(S)$ is the total weight of the edges with exactly one endpoint in $S$ and the other endpoint outside of $S$.
+- $"Vol"(S)$ is the total volume (sum of degrees or transaction weights) of all nodes within the set $S$.
+
+In our localized subgraph implementation, the cut is computationally derived as $"Cut"(S) = "Vol"(S) - 2 times "InternalEdges"(S)$. A strict obfuscation ring isolating its funds will naturally seek to minimize this ratio, yielding a low conductance close to $0$.
+
+@scc_conductance_sweep shows the average conductance sweep profile for the top 500 strongly connected components. The x-axis represents the percentage of nodes in the cluster, and the y-axis represents the average conductance value.
 
 This approach follows the local graph partitioning framework of @Andersen:2007, which proposed using personalized PageRank sweeps in directed graphs to find sets of small conductance. The theoretical foundations for diffusion-based rankings are rooted in concepts such as the heat kernel PageRank @Chung:2007, but, in practice, personalized PageRank serves as an effective and computationally efficient substitute that produces high quality cuts.
 
 #figure(
   caption: [Conductance sweep analysis for the Top 500 strongly connected components. The x-axis represents the percentage of nodes in cluster, and the y-axis represents the average conductance value.],
-  image("../Images/average_conductance_sweep_profile_scc.png"),
+  image("../Images/average_conductance_sweep_profile_scc.png", width: 80%),
 ) <scc_conductance_sweep>
 
-=== Louvain
-Louvain is a community detection algorithm that optimizes modularity, which measures the density of edges within communities compared to edges between communities. This algorithm @Lu:2015 is a hierarchical clustering algorithm and a popular choice for community detection in large graphs due to its efficiency and scalability
+@scc_conductance_sweep proves that the algorithm is finding non-trivial, meaningful clusters rather than just returning isolated nodes or the entire graph. The Standard Deviation (shaded area) is quite wide, but it is normal for real-world datasets. Taking an SCC, expanding it to its 1-hop neighborhood, and using Personalized PageRank to sweep for conductance successfully identifies strong, mathematically sound sub-clusters within your transactional data.
 
-After doing this analysis, we found *#num[244091]* communities. The biggest community (under the 5000 node threshold) contains *#num[1614]* nodes and *#num[x]* edges. Overall, bigger communities were found using Louvain than SCC, which suggests a higher false positive rate, as expected.
+The final phase of the evaluation isolated the optimal topological boundaries for each candidate community using the local minimum cut criterion derived from the Personalized PageRank sweep. Applying this boundary-setting method pruned an average of 15.25 peripheral 1-hop nodes per component, effectively stripping away noise and extracting the densely interacting structural core.
+
+Across the resulting optimal subgraphs, the procedure yielded a highly distinct median conductance of *0.208*, indicating extremely strong internal cohesion with minimal outbound linkage. Furthermore, when evaluating these finalized clusters against a strict modularity threshold (Conductance($Phi$) < 0.35), 417 distinct high-confidence transactional hubs were definitively identified out of the 500 top cores. This is a *#num[#(417 / 500)]* ratio, which indicates a high level of confidence in the detected communities. This distribution of optimal clusters by size and conductance is visualized in @optimal_clusters_distribution, confirming that the isolated interaction rings maintain strong topological independence regardless of their node count.
+
+#figure(
+  caption: [Scatter plot detailing the distribution of optimal communities derived from the PageRank sweep. The red dashed line represents the high-confidence modularity threshold ($Phi$ < 0.35).],
+  image("../Images/optimal_clusters_distribution.png"),
+) <optimal_clusters_distribution>
+
+Analyzing the prevalence of a single bridge per community (in the top 500), we found that *100%* of the communities contain transactions from a single bridge, which suggests that the detected communities are likely to be involved in artificial cross-chain transactions, as they are not diversified across multiple bridges.
+
+The formula for calculating the statistic above is as follows:
+
+Let $C$ be the set of all evaluated communities, and let $T_c$ be the set of all transactions within a specific community $c in C$. Furthermore, let $B_c$ represent the set of all unique bridges utilized in community $c$, and let $"bridge"(t)$ denote the bridge used by transaction $t$.
+
+First, we calculate the proportion of transactions utilizing the most frequent bridge for a single community $c$, denoted as $P(c)$:
+
+
+$
+  P(c) = ( max_(b in B_c) |{ t in T_c | "bridge"(t) = b }| ) / (|T_c|)
+$
+
+Finally, we compute the average of these proportions across all detected communities:
+
+$
+  "Average Dominant Bridge Proportion" = 1 / (|C|) sum_(c in C) P(c)
+$ <avg_dominant_bridge_proportion>
 
 === Weakly Connected Components
 Weakly Connected Components (WCC) are subgraphs in which every node is reachable from every other node if the direction of edges is ignored. This algorithm @Anderson:1991 has a lower false negative rate than SCC, meaning that it is more likely to identify artificial transactions that do not form strongly connected components. However, it also has a higher false positive rate, meaning that it may incorrectly identify legitimate transactions as artificial.
 
-After doing this analysis, we found *#num[163027]* weakly connected components. The biggest weakly connected component (under the 5000 node threshold) contains *#num[1339]* nodes and *#num[x]* edges. Overall, bigger communities were found using WCC than SCC, which suggests a higher false positive rate, as expected.
+After doing this analysis, we found *#num[163027]* weakly connected components. The biggest weakly connected component (under the 5000 node threshold) contains *#num[1339]* nodes and *#num[1339]* edges. Overall, bigger communities were found using WCC than SCC, which suggests a higher false positive rate, as expected.
+
+Using the same formula as in @avg_dominant_bridge_proportion, we found that the Average Dominant Bridge Proportion of the top 500 weakly connected components contain transactions is *#num[#(0.9823767378355475 * 100)]%* (*57* communities had at least a different bridge from the dominant one), which suggests less confidence in the detected communities compared to SCC, as they are more diversified across multiple bridges.
+
+=== Louvain
+Louvain is a community detection algorithm that optimizes modularity, which measures the density of edges within communities compared to edges between communities. This algorithm @Lu:2015 is a hierarchical clustering algorithm and a popular choice for community detection in large graphs due to its efficiency and scalability
+
+After doing this analysis, we found *#num[244091]* communities. The biggest community (under the 5000 node threshold) contains *#num[1614]* nodes and *#num[7717]* edges. Overall, bigger communities were found using Louvain than SCC, which suggests a higher false positive rate, as expected.
+
+Using the same formula as in @avg_dominant_bridge_proportion, we found that the Average Dominant Bridge Proportion of the top 500 Louvain communities contain transactions is *#num[#(0.9322787497029056 * 100)]%* (*194* communities had at least a different bridge from the dominant one), which suggests less confidence in the detected communities compared to SCC and WCC, as they are more diversified across multiple bridges.
 
 === Chosen Algorithm
 Given the trade-offs between false positive and false negative rates of the different algorithms, we chose to use the Strongly Connected Components (SCC) algorithm for detecting artificial cross-chain transactions in our dataset. This choice is based on our preference for minimizing false positives, as we want to avoid incorrectly labeling legitimate transactions as artificial. However, it is important to acknowledge that this choice may result in some false negatives, meaning that some artificial transactions may not be detected if they do not form strongly connected components. Future work could explore combining multiple algorithms or adjusting parameters to balance the trade-offs between false positives and false negatives more effectively.

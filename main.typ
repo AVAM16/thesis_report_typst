@@ -146,6 +146,7 @@
 #include "Chapters/RelatedWork.typ"
 #include "Chapters/Collection.typ"
 #include "Chapters/Analysis.typ"
+#include "Chapters/Conclusion.typ"
 
 // Bibliography (use either .bib or .yml; style is usually ieee)
 #bibliography("refs.bib", style: "ieee")
