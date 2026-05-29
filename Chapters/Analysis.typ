@@ -19,7 +19,7 @@ To find potential cross-chain mixing paths in the dataset, we can use Neo4j's _C
 === Performance Evaluation
 After adjusting the heuristic parameters defined in the @sec:cross-chain-mixing-detection, we can find the number of potential cross-chain mixing paths in the dataset. With the parameters set to:
 - `min_hops`: 3,
-- `max_hops`: -1 (no maximum)
+- `max_hops`: -1 ($infinity$ hops),
 - `min_distinct_bridges`: 2
 - `max_time_diff`: 24 $times$ 60 $times$ 60 = 86400 seconds (1 day)
 - `max_amount_variation`: 1000
@@ -58,7 +58,7 @@ In this implementation, the Personalized PageRank update for a node $A$ can be e
 
 $
   "PR"(A) = (1-d)v_A + d sum_(T in M_A) "PR"(T)/C(T)
-$
+$ <page_rank_formula>
 
 Where $d$ is the damping factor, set to 0.85 as per the original PageRank paper. $M_A$ is the set of nodes pointing to $A$, and $C(T)$ is the out-degree of node $T$. The crucial difference from standard PageRank is the personalization vector $v_A$. In our case, $v_A = 1 slash abs(S)$ if node $A$ belongs to our original SCC core $S$, and $v_A = 0$ otherwise. This ensures that the random walk constantly restarts within the suspected community, keeping the highest scores localized strictly to the relevant neighborhood.
 
@@ -68,7 +68,7 @@ Conductance($Phi$) evaluates the proportion of a cluster's transaction volume th
 
 $
   Phi(S) = "Cut"(S) / "Vol"(S)
-$
+$ <conductance_formula>
 
 Where:
 - $"Cut"(S)$ is the total weight of the edges with exactly one endpoint in $S$ and the other endpoint outside of $S$.
@@ -87,14 +87,14 @@ This approach follows the local graph partitioning framework of @Andersen:2007, 
 
 @scc_conductance_sweep proves that the algorithm is finding non-trivial, meaningful clusters rather than just returning isolated nodes or the entire graph. The Standard Deviation (shaded area) is quite wide, but it is normal for real-world datasets. Taking an SCC, expanding it to its 1-hop neighborhood, and using Personalized PageRank to sweep for conductance successfully identifies strong, mathematically sound sub-clusters within your transactional data.
 
-The final phase of the evaluation isolated the optimal topological boundaries for each candidate community using the local minimum cut criterion derived from the Personalized PageRank sweep. Applying this boundary-setting method pruned an average of 15.25 peripheral 1-hop nodes per component, effectively stripping away noise and extracting the densely interacting structural core.
+The final phase of the evaluation isolated the optimal topological boundaries for each candidate community using the local minimum cut criterion derived from the Personalized PageRank sweep. Applying this boundary-setting method pruned an average of *15.25* peripheral 1-hop nodes per component, effectively stripping away noise and extracting the densely interacting structural core.
 
-Across the resulting optimal subgraphs, the procedure yielded a highly distinct median conductance of *0.208*, indicating extremely strong internal cohesion with minimal outbound linkage. Furthermore, when evaluating these finalized clusters against a strict modularity threshold (Conductance($Phi$) < 0.35), 417 distinct high-confidence transactional hubs were definitively identified out of the 500 top cores. This is a *#num[#(417 / 500)]* ratio, which indicates a high level of confidence in the detected communities. This distribution of optimal clusters by size and conductance is visualized in @optimal_clusters_distribution, confirming that the isolated interaction rings maintain strong topological independence regardless of their node count.
+Across the resulting optimal subgraphs, the procedure yielded a highly distinct median conductance of *0.208*, indicating extremely strong internal cohesion with minimal outbound linkage. Furthermore, when evaluating these finalized clusters against a strict modularity threshold (Conductance($Phi$) < 0.35), 417 distinct high-confidence transactional hubs were definitively identified out of the 500 top cores. This is a *#num[#(417 / 500)]* ratio, which indicates a high level of confidence in the detected communities. This distribution of optimal clusters by size and conductance is visualized in @optimal_clusters_distribution_scc, confirming that the isolated interaction rings maintain strong topological independence regardless of their node count.
 
 #figure(
-  caption: [Scatter plot detailing the distribution of optimal communities derived from the PageRank sweep. The red dashed line represents the high-confidence modularity threshold ($Phi$ < 0.35).],
-  image("../Images/optimal_clusters_distribution.png"),
-) <optimal_clusters_distribution>
+  caption: [Scatter plot detailing the distribution of optimal communities derived from the PageRank sweep for SCC. The red dashed line represents the high-confidence modularity threshold ($Phi$ < 0.35).],
+  image("../Images/optimal_clusters_distribution_scc.png"),
+) <optimal_clusters_distribution_scc>
 
 Analyzing the prevalence of a single bridge per community (in the top 500), we found that *100%* of the communities contain transactions from a single bridge, which suggests that the detected communities are likely to be involved in artificial cross-chain transactions, as they are not diversified across multiple bridges.
 
@@ -120,12 +120,35 @@ Weakly Connected Components (WCC) are subgraphs in which every node is reachable
 
 After doing this analysis, we found *#num[163027]* weakly connected components. The biggest weakly connected component (under the 5000 node threshold) contains *#num[1339]* nodes and *#num[1339]* edges. Overall, bigger communities were found using WCC than SCC, which suggests a higher false positive rate, as expected.
 
+Following the @page_rank_formula and @conductance_formula, we performed the same conductance sweep analysis as in SCC, but this time for the top 500 weakly connected components. Given that WCC communities are already disconnected when ignoring edge direction the conductance sweep profile drops to 0 when we include all the nodes in the community, which is expected.
+
+The Median Optimal Conductance for the top 500 weakly connected components is *0.209*, which is quite similar to the one obtained with SCC and the number of communities that meet the modularity threshold (Conductance($Phi$) < 0.35) is *#num[428]*, which is even higher than the one obtained with SCC. The average number of peripheral nodes pruned per community is *#num[21.68]*, which is higher than the one obtained with SCC, but it is expected given that WCC communities are bigger than SCC communities.
+
+In @optimal_clusters_distribution_wcc we can see many communities with near-zero conductance, which suggests that they are very well isolated from the rest of the graph. However, the distribution of conductance values is quite wide, which suggests that some communities are not as well isolated.
+
+#figure(
+  caption: [Scatter plot detailing the distribution of optimal communities derived from the PageRank sweep for WCC. The red dashed line represents the high-confidence modularity threshold ($Phi$ < 0.35).],
+  image("../Images/optimal_clusters_distribution_wcc.png"),
+) <optimal_clusters_distribution_wcc>
+
+
 Using the same formula as in @avg_dominant_bridge_proportion, we found that the Average Dominant Bridge Proportion of the top 500 weakly connected components contain transactions is *#num[#(0.9823767378355475 * 100)]%* (*57* communities had at least a different bridge from the dominant one), which suggests less confidence in the detected communities compared to SCC, as they are more diversified across multiple bridges.
 
 === Louvain
 Louvain is a community detection algorithm that optimizes modularity, which measures the density of edges within communities compared to edges between communities. This algorithm @Lu:2015 is a hierarchical clustering algorithm and a popular choice for community detection in large graphs due to its efficiency and scalability
 
 After doing this analysis, we found *#num[244091]* communities. The biggest community (under the 5000 node threshold) contains *#num[1614]* nodes and *#num[7717]* edges. Overall, bigger communities were found using Louvain than SCC, which suggests a higher false positive rate, as expected.
+
+Following the @page_rank_formula and @conductance_formula, we performed the same conductance sweep analysis as in SCC, but this time for the top 500 Louvain communities. The drop in conductance is not as steep as in SCC, which suggests that the detected communities are not as well isolated from the rest of the graph as in SCC, which is expected given that Louvain is optimizing for modularity rather than conductance.
+
+The Median Optimal Conductance for the top 500 Louvain communities is *#num[0.25345]*, which is higher than the one obtained with SCC and WCC, which suggests that the detected communities are less well isolated from the rest of the graph. The number of communities that meet the modularity threshold (Conductance($Phi$) < 0.35) is *#num[274]*, which is much lower than the one obtained with SCC and WCC, which also suggests that the detected communities are less likely to be involved in artificial cross-chain transactions. The average number of peripheral nodes pruned per community is *2659.41*, which is much higher than the one obtained with SCC and WCC, which also suggests that the detected communities are less well isolated from the rest of the graph.
+
+In @optimal_clusters_distribution_louvain we can see that fewer communities have a conductance value close to 0, but there is a concentration of communities with conductance values between 0.4 and 1, which suggests that many of the detected communities are not well isolated from the rest of the graph.
+
+#figure(
+  caption: [Scatter plot detailing the distribution of optimal communities derived from the PageRank sweep for Louvain. The red dashed line represents the high-confidence modularity threshold ($Phi$ < 0.35).],
+  image("../Images/optimal_clusters_distribution_louvain.png"),
+) <optimal_clusters_distribution_louvain>
 
 Using the same formula as in @avg_dominant_bridge_proportion, we found that the Average Dominant Bridge Proportion of the top 500 Louvain communities contain transactions is *#num[#(0.9322787497029056 * 100)]%* (*194* communities had at least a different bridge from the dominant one), which suggests less confidence in the detected communities compared to SCC and WCC, as they are more diversified across multiple bridges.
 
@@ -176,4 +199,136 @@ To further analyze the usage of each bridge, we can look at the percentage of to
 
 In @percentage_by_chain_pair_and_bridge, we can see that the most common chain pair for Across is from Arbitrum to Base. For CCIP, the most common chain pair is from BNB Chain to Base. For CCTP, the most common chain pairs are from Base to Arbitrum and vice versa. For Stargate Taxi, the most common chain pairs are from Arbitrum to Base and from Arbitrum to Optimism. The prevalence of transactions from Arbitrum to Base across multiple bridges suggests that this chain pair is particularly popular for cross-chain transactions.
 
-== Asset Flow Analysis
+== Security Analysis
+The blockchain ecosystem is often used for illicit activities, such as money laundering, ransomware payments, and fraud. These detection of these activities is crucial for maintaining the integrity of the ecosystem and protecting users. The increasing use of interoperability protocols for #glspl("cctx") has introduced new challenges for security analysis, as malicious actors can exploit these protocols to obfuscate their activities and make it more difficult to trace illicit transactions. Therefore, analyzing the security of interoperability protocols is an important aspect of understanding the risks and vulnerabilities associated with cross-chain transactions.
+
+The following subsections present techniques for detecting well-known kinds of illicit activities. There are many other kinds of illicit activities that can be performed using interoperability protocols, but we focus on these specific ones for the sake of this thesis. Future work could explore additional techniques for detecting other kinds of illicit activities in cross-chain transactions.
+
+=== Sybil Detection
+Sybil attacks @Iqbal:2021 are a type of attack where the attacker creates numerous Sybil nodes and connects with the honest nodes that disconnect genuine connections of honest nodes with other honest nodes on the P2P network. The attacker takes control over the P2P network when he gains a disproportionately large influence on the network. Eventually, the attacker uses Sybil nodes and attack method to trigger various threats that damage the reputation system of a P2P network.
+
+These attacks are identified by high Fan-out (number of outgoing transactions) and Fan-in (number of incoming transactions) values for a single node, which can be detected using graph analysis techniques. This same pattern can be applied to detect Sybil attacks in cross-chain transactions, where a single node is involved in a disproportionately large number of transactions, both incoming and outgoing, which may indicate that it is a Sybil node controlled by an attacker.
+
+An heuristic needed to be defined to identify potential sybil attacks in the dataset. This heuristic is based on the following criteria:
+- *Detection Time Interval*: A define time interval during which the number of distinct senders/receivers is calculated.
+- *Minimum number of distinct senders/receivers*: During the defined time interval, any node that receives transactions from at least a certain number of distinct senders or sends transactions to at least a certain number of distinct receivers may be considered a potential Sybil node. This means that the same node can be involved in multiple potential Sybil attacks.
+
+Doing the analysis with the parameters set to:
+- `min_distinct_senders`: 10
+- `min_distinct_receivers`: 10
+- `detection_time_interval`: 1 day (24 hours)
+
+We found *792* potential Fan-in instances (could be the same node receiving large numbers multiple times) and *#num[10775]* potential Fan-out instances (could be the same node sending large numbers multiple times). In @fan_in_out_behavior, we can see scatter plots of cluster size vs Fan-in and Fan-out total sum of transaction values in USD for potential Sybil nodes.
+
+#figure(
+  caption: [Scatter plots of cluster size vs Fan-in and Fan-out financial values for potential Sybil nodes. The x-axis represents the size of the all the distinct senders/receivers for each node, and the y-axis represents the total incoming/outgoing transaction value in USD for each node.],
+  image("../Images/fan_in_out_behavior.png"),
+) <fan_in_out_behavior>
+
+@fan_in_out_behavior shows that there is a clear positive correlation between the size of the cluster and the total incoming/outgoing transaction value in USD for potential Sybil nodes. This shows that Sybil nodes tend to mimic the behavior of legitimate nodes. There are a few small clusters with high total incoming/outgoing transaction value in USD.
+
+@fan_in_out_blockchain shows the distribution of potential Sybil nodes by the chain where they are located. THe most common chains for potential Fan-in Sybil nodes are Base and Polygon, while the most common chains for potential Fan-out Sybil nodes are Base and Arbitrum.
+
+#figure(
+  caption: [Bar chart showing the distribution of potential Sybil nodes by blockchain],
+  image("../Images/fan_in_out_blockchain.png", width: 80%),
+) <fan_in_out_blockchain>
+
+=== Wash Trading Detection
+Wash trading @Cong:2023 is a form of market manipulation where investors simultaneously sell and buy the same financial assets to create artificial activity in the marketplace. This practice is used to distort prices, volumes, and volatility, which ultimately reduces investor confidence and participation in financial markets.
+
+In the context of cross-chain transactions, wash trading can occur when an entity repeatedly moves assets back and forth between chains using interoperability protocols, creating the illusion of high trading volume and activity. This can be detected by analyzing cycles in the transaction graph, where a cycle is a path that starts and ends at the same node.
+An heuristic needed to be defined to identify potential wash trading patterns in the dataset. This heuristic is based on the following criteria:
+- *Minimum Cycle Length*: A cycle must have at least a certain number of hops to be considered a potential wash trading pattern. This is because short cycles may be more likely to occur naturally in the transaction graph, while longer cycles may be more indicative of intentional wash trading behavior.
+- *Maximum Cycle Length*: Maximum limit for computational feasibility.
+- *Minimum USD Value*: The value of the first transaction in the cycle must be above a certain threshold in USD to be considered a potential wash trading pattern. This is because wash trading typically involves significant amounts of money to create the illusion of high trading volume and activity.
+- *Maximum USD Value Loss*: The total loss (in %) from the first transaction to the last transaction in the cycle must be below a certain threshold. This is because wash trading typically involves moving assets back and forth without incurring significant losses, as the goal is to create the illusion of activity rather than to make a profit.
+- *Maximum Time Interval*: The time interval between the first and last transaction in the cycle must be below a certain threshold. This is because wash trading typically involves moving assets back and forth within a short period of time to create the illusion of activity.
+
+Like in @sec:cross-chain-mixing-detection, we can use Neo4j's _APOC_ library and its _Expand paths with config_ procedure to efficiently explore transaction paths in the graph database with length between $x$ and $y$, with $x in [0, y[ " and" y in ]x, infinity[$ . We can also set the `terminatorNodes` parameter to limit the search to paths that start and end at the same node.
+
+To avoid computational complexity issues, we find per each node a pair of transactions (one incoming and one outgoing) that meet the defined heuristic criteria, then we check if there is a path between the two transactions that meets the defined heuristic criteria. All the transactions must be in chronological order.
+Doing the analysis with the parameters set to:
+- `min_cycle_length`: 3 hops
+- `max_cycle_length`: 5 hops
+- `min_usd_value`: 100 USD
+- `max_usd_value_loss`: 5%
+- `max_time_interval`: 1 day (24 hours)
+
+We find at least *50* potential wash trading cycles in the dataset. Due to the computational complexity of this analysis, we limited the search to 50 cycles and did not explore cycles with more than 5 hops, which means that there may be more potential wash trading cycles in the dataset that we did not detect.
+
+From those *50*, we found *3* totally unique cycles. The average execution speed was *#num[#(66101.33 / (60 * 60))]* hours per cycle, which shows the computational complexity of this analysis. The average initial amount in USD for the detected cycles was *#num[60179.02]* USD. This suggests that wash trading in cross-chain transactions typically involves significant amounts of money, which is consistent with the goal of creating the illusion of high trading volume and activity.
+
+=== Smurfing Detection
+Smurfing @Thommandru:2023, also known as structure, is a common method of money laundering, which involves dividing large amounts of money into smaller amounts to avoid being detected. Criminals often use smurfing to deposit illicit funds into bank accounts in a way that makes it appear as though the money was obtained legally.
+
+To search for potential smurfing patterns in cross-chain transactions, we find multiple transactions that are sent from the same source address to the same destination address within a short period of time with relatively uniform amounts. The heuristics for detecting potential smurfing patterns in the dataset are as follows:
+- *Minimum Number of Transactions*: There must be at least a certain number of transactions between the same source and destination addresses to be considered a potential smurfing pattern. This is because smurfing typically involves multiple transactions to create the illusion of legitimate activity.
+- *Maximum Time Interval*: The time interval between the first and last transaction between the same source and destination addresses must be below a certain threshold. This is because smurfing typically involves making multiple transactions within a short period of time to avoid detection.
+- *Maximum Coefficient of Variation*: The coefficient of variation (CV) of the transaction amounts between the same source and destination addresses must be below a certain threshold. This is because smurfing typically involves making transactions with relatively uniform amounts to create the illusion of legitimate activity.
+- *Minimum Total USD Value*: The total value of the transactions between the same source and destination addresses must be above a certain threshold in USD to be considered a potential smurfing pattern. This is because smurfing typically involves significant amounts of money to create the illusion of legitimate activity.
+
+The query to find potential smurfing patterns in the dataset is simple. It starts by finding all transactions between any pair of source and destination addresses. Then, it groups the transactions by source and destination addresses, calculates the time difference between the first and last transaction, along with other relevant statistics, and applies the defined heuristics to filter the results. The clusters are then returned as potential smurfing patterns.
+
+Doing the analysis with the parameters set to:
+- `min_number_of_transactions`: 5
+- `time_window_seconds`: 3600 (1 hour)
+- `max_coefficient_of_variation`: 0.15
+- `min_total_usd`: #num[10000]
+
+We found at least *100* potential smurfing patterns in the dataset. We limited the search to 100 patterns due to computational complexity issues, which means that there may be more potential smurfing patterns in the dataset that we did not detect. The minimum number of transactions in a cluster was 10 transactions, the maximum was *120* transactions, and the average was *#num[22.77]* transactions.
+
+The maximum total USD value for a cluster was *#num[15000000.00]* USD, the minimum was #num[10731.10] USD. The mean was *#num[248963.02]* USD and the median was *#num[35669.84]* USD. This suggests that smurfing in cross-chain transactions typically involves significant amounts of money, which is consistent with the goal of creating the illusion of legitimate activity.
+
+The average time interval between the first and last transaction in a cluster was *#num[#(1639.58 / 60)]* minutes and the median was *#num[#(1583.50 / 60)]* minutes, which suggests that smurfing in cross-chain transactions typically involves making multiple transactions within a short period of time to avoid detection.
+
+@smurfing_volume_vs_txcount shows a scatter plot of the number of transactions in the cluster and the total moved value in USD for potential smurfing patterns. The x-axis represents the number of transactions in the cluster, and the y-axis represents the total moved value in USD for the cluster. Different colors represent different chain pairs. As we can see, most clusters are less than 40 transactions and #num[#calc.pow(10, 5)] USD. There are many different chain pairs, with no clear pattern in terms of which chain pairs are more common for potential smurfing patterns.
+
+#figure(
+  caption: [Scatter plot showing the relationship between the number of transactions and the total moved value in USD for potential smurfing patterns.],
+  image("../Images/smurfing_volume_vs_txcount.png", width: 90%),
+) <smurfing_volume_vs_txcount>
+
+=== Fast Drainage Detection
+A wallet drainer @He:2025 is a type of phishing scam where users are lured to visit a fraudulent Ethereum service website. Then they mistakenly sign phishing transactions that withdraw all of their tokens. This type of transaction-based phishing scam happens almost every day @eth-phishing-detect and has inflicted millions of dollars in losses @SlowMist:2022. To maximize profits, scammers develop phishing toolkits that automatically search users' tokens and generate phishing transactions. Due to its objective of draining users' tokens entirely, the Ethereum anti-phishing community has dubbed the phishing toolkit as “wallet drainers” @MetaMaskDrainer:2023.
+
+The drainage is usually as fast as possible, as the scammers want to drain the tokens before the users notice and react. Therefore, we can look for patterns of transactions that involve a large amount of tokens being transferred from a user's wallet to an address within a short period of time. Given that we are focusing on cross-chain transactions, we look for the source timestamps of the transactions, as they represent the time when the tokens are being drained from the user's wallet. Also, we analyze the average block time for each analyzed chain to define what a short period of time means for each chain.
+
+The heuristics for detecting potential fast drainage patterns in the dataset are as follows:
+- *Minimum USD Value*: The value of the sum of the transactions must be above a certain threshold in USD to be considered a potential fast drainage pattern. This is because wallet drainers typically target significant amounts of money to maximize profits.
+- *Minimum Transaction Count*: There must be at least a certain number of transactions from the same source address to the same destination address within a short period of time to be considered a potential fast drainage pattern. This is because wallet drainers typically involve multiple transactions to quickly drain all of the tokens from a user's wallet.
+- *Block Multiplier*: The time interval between the first and last transaction from the same source address to the same destination address must be below a certain threshold, which is defined as a multiplier of the average block time for the chain. This is because wallet drainers typically involve making multiple transactions within a short period of time to quickly drain all of the tokens from a user's wallet.
+
+The query to find potential fast drainage patterns in the dataset operates in four main steps:
+
++ *Global Filtering*: Initially, the query selects all users who have initiated cross-chain transactions on supported blockchains. It filters out users who do not meet the minimum transaction count and minimum total volume thresholds.
++ *Chronological Sorting*: It gathers all outgoing transactions for a specific user, sorts them chronologically by their source timestamp, and extracts the timestamps of the very first and very last transactions in the sequence.
++ *Timing Metrics Calculation*: Based on the sorted transactions, the query calculates the total duration of the potential attack window and divides it by the number of intervals between transactions to determine the average time gap between them. It also retrieves the standard block creation time for the user's specific blockchain.
++ *Speed Verification*: Finally, the query applies the core heuristic by verifying if the transaction speed is suspiciously fast. If the average time between a user's transactions is less than or equal to the network's average block time magnified by the defined Block Multiplier, the sequence is flagged as a potential fast drainage attack. The results are ultimately ordered by the most severe volume and the fastest consecutive transactions.
+
+Doing the analysis with the parameters set to:
+- `min_usd_value`: #num[50000] USD
+- `min_transaction_count`: 3
+- `block_multiplier`: 5
+
+We found *720* potential fast drainage patterns in the dataset with the total moved value of *#num[149584819.44]* USD. The maximum total moved value for a cluster was exactly *#num[10000000.00]*, the mean was *#num[213083.79]* USD and the median was *#num[71661.08]* USD. This suggests that fast drainage in cross-chain transactions typically involves significant amounts of money, which is consistent with the goal of wallet drainers to maximize profits.
+
+The average time between cross-chain transactions is *#num[2.65]* seconds, with a maximum of *60* seconds. And there were *#num[637]* clusters with no time between transactions, which means that the transactions were executed in the same block. This is consistent with the goal of wallet drainers to quickly drain all of the tokens from a user's wallet before they notice and react. It is usually a highly automated process, which explains the very short time between transactions.
+
+On the left side of @fast_drainage_blockchain_stats we can see the distribution of potential fast drainage patterns by blockchain of the attack target. The most common chain for potential fast drainage patterns is Linea, with over *600* patterns, followed by Ethereum, with around *50* patterns.
+
+On the right side of @fast_drainage_blockchain_stats we can see the total moved value in USD for each blockchain of the attack target. The blockchain with the highest total moved value is again Linea, with over *$10^8$* USD. But Ethereum, despite having much fewer patterns, has a very high total moved value, only slightly below Linea, which suggests that fast drainage patterns on Ethereum tend to involve higher amounts of money compared to Linea. This may be because Ethereum has a larger user base and more valuable assets compared to Linea, which can make it a more attractive target for wallet drainers.
+
+#figure(
+  caption: [Bar charts showing the distribution of potential fast drainage patterns by blockchain and the total moved value in USD for each blockchain.],
+  image("../Images/fast_drainage_blockchain_stats.png"),
+  placement: top,
+) <fast_drainage_blockchain_stats>
+
+== Summary <summary>
+
+The analysis presented in this chapter demonstrates that modeling cross-chain transactions as a graph provides powerful lenses into both network economics and security threats. From an economic standpoint, the data reveals a fragmentation in bridge utility: while Across and Stargate handle the bulk of transaction volume, protocols like CCTP serve as high-value transfer layers. These usage distributions are deeply intertwined with protocol fee structures, highlighting how source and destination fees shape user routing decisions.
+
+Furthermore, the application of heuristics and community detection algorithms exposed significant vulnerabilities to obfuscation and artificial inflation. We established that the SCC algorithm, refined by Personalized PageRank conductance sweeps, successfully isolates cyclical, artificial transaction rings. Alongside the detection of cross-chain mixing paths and Sybil nodes, this analysis proves that malicious entities actively leverage the complexity of interoperability protocols—primarily using chains like Base and Arbitrum—to obfuscate funds. Ultimately, these unsupervised findings surface vital structural patterns that pave the way for real-time, cross-chain threat detection systems.
+
+Switching from a relational database to a graph database was instrumental in enabling this analysis, as it allowed us to efficiently model and query the complex relationships between transactions, addresses, and chains. The use of graph algorithms and heuristics provided insights that would have been difficult to obtain using traditional relational database techniques. This highlights the importance of choosing the right data modeling approach for analyzing complex systems like cross-chain transactions. Further research could explore additional graph-based techniques and algorithms to uncover even more insights into the structure and behavior of cross-chain transactions, as well as to enhance the detection of illicit activities in this space.

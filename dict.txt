@@ -68,6 +68,7 @@ Saggese
 Satoshi
 SATP
 SGETH
+Smurfing
 sqlx
 Stargate
 subfigure
@@ -77,6 +78,7 @@ Tendermint
 thesist
 timestamping
 Tinymist
+toolkits
 Trustlessness
 tuber
 Typst
