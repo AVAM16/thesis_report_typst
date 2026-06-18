@@ -71,6 +71,12 @@
     long: "Application Programming Interface",
     description: "A set of rules and protocols for building and interacting with software applications, allowing different software systems to communicate with each other.",
   ),
+  (
+    key: "defi",
+    short: "DeFi",
+    long: "Decentralized Finance",
+    description: "A financial ecosystem built on blockchain technology that operates without traditional intermediaries, offering services such as lending, borrowing, trading, and asset management in a decentralized manner.",
+  ),
 )
 
 #let symbols-glossary = (

@@ -15,6 +15,8 @@
   clearance: 2.5em,
 )
 
+#let date = datetime.today()
+
 /* SCROLL TO THE BOTTOM TO ADD CHAPTERS */
 
 /* INIT THESIS */
@@ -58,7 +60,7 @@
     "Eng. Full Name of Third Committee Member", // *
   ),
 
-  date: "Month 2026",
+  date: date.display("[month repr:long] 2026"),
 
   // *- Define as "none" (without quotation marks) if unneeded
 
@@ -157,5 +159,6 @@
 #show: set-figure-numbering.with(new-format: "A.1")
 
 // Add appendices here
-#include "Chapters/Appendix-A.typ"
-#include "Chapters/Appendix-B.typ"
+#include "Appendices/Appendix-UseCase.typ"
+#include "Appendices/Appendix-Rust.typ"
+#include "Appendices/Appendix-Queries.typ"

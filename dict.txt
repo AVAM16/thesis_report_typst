@@ -1,4 +1,5 @@
 Acala
+ADBC
 amet
 Anycall
 Axelar
@@ -19,6 +20,7 @@ Chainlink
 chainlist
 Chainswap
 codly
+connectorx
 crossaad
 crossalert
 CTTP
@@ -59,9 +61,11 @@ permissionless
 Polkadot
 potatoes
 println
+psql
 Pupo
 Qubit
 Raiden
+repr
 Ronin
 Ryzen
 Saggese
@@ -76,11 +80,13 @@ subfigures
 taguspark
 Tendermint
 thesist
+Thommandru
 timestamping
 Tinymist
 toolkits
 Trustlessness
 tuber
+txcount
 Typst
 XCDG
 xchaindatagen
