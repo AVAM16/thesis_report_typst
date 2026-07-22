@@ -1,5 +1,6 @@
 Acala
 ADBC
+ADBP
 amet
 Anycall
 Axelar
@@ -53,6 +54,7 @@ Mehlhorn
 Multichain
 Nakamoto
 Omnibridge
+operationalized
 pagebreak
 pagebreaks
 PBFT

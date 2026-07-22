@@ -8,7 +8,7 @@ The #gls("cctx") data was converted from a tabular format in PostgreSQL to a gra
 == Cross-Chain Mixing Detection <sec:cross-chain-mixing-detection>
 Malicious actors often use #glspl("cctx") to obfuscate the origin and destination of funds, making it difficult to trace illicit activities. This process, known as cross-chain mixing, involves routing transactions through multiple chains and bridges to create complex transaction paths that hinder traceability. Detecting cross-chain mixing is crucial for enhancing the security and transparency of blockchain ecosystems.
 
-An heuristic needed to be defined to identify potential cross-chain mixing patterns in the dataset. This heuristic is based on the following criteria:
+A heuristic needed to be defined to identify potential cross-chain mixing patterns in the dataset. This heuristic is based on the following criteria:
 - *Path Length*: A transaction path that involves multiple hops across different chains and bridges is more likely to be indicative of mixing behavior. We can adjust the *minimum* and *maximum path length* parameters to capture a range of potential mixing patterns.
 - *Number of Different Bridges*: A transaction that utilizes multiple different bridges in its path may be more likely to be involved in mixing activities. We can set a threshold for the *minimum number of different bridges used* in a path consisting of multiple transactions.
 - *Time Between Hops*: A short time interval between consecutive hops in a transaction path may suggest an attempt to quickly obfuscate the transaction trail, which is a common characteristic of mixing behavior. Also, the timestamps must be in chronological order, meaning that the timestamp of each hop must be greater than or equal to the timestamp of the previous hop in the path. We can adjust the *maximum time interval between hops* parameter.
@@ -24,7 +24,7 @@ After adjusting the heuristic parameters defined in the @sec:cross-chain-mixing-
 - `max_time_diff`: 24 $times$ 60 $times$ 60 = 86400 seconds (1 day)
 - `max_amount_variation`: 1000
 
-We run the Cypher query available in @cypher-obfuscating and find *221* potential cross-chain mixing paths in the dataset. The maximum path length is *43* hops and the maximum number of different bridges used in a path is *3*. The distribution of potential cross-chain mixing paths by source and destination chains can be visualized in a heatmap, as shown in @obfuscating_transactions_heatmap.
+We ran the Cypher query available in @cypher-obfuscating and find *221* potential cross-chain mixing paths in the dataset. The maximum path length is *43* hops and the maximum number of different bridges used in a path is *3*. The distribution of potential cross-chain mixing paths by source and destination chains can be visualized in a heatmap, as shown in @obfuscating_transactions_heatmap.
 
 #figure(
   caption: [Heatmap showing the distribution of potential cross-chain mixing paths by source and destination chains.],
@@ -36,12 +36,12 @@ As we can see in @obfuscating_transactions_heatmap, the most common start and en
 == Artificial Cross-Chain Transaction Detection <sec:misbehavior-detection>
 To inflate #gls("TVL") or create the illusion of activity on a bridge, some actors may perform artificial #glspl("cctx"), which involve moving assets back and forth between chains without any real economic purpose. Detecting artificial #glspl("cctx") is important for maintaining the integrity of blockchain ecosystems and preventing fraudulent activities. This detection can be performed by community detection algorithms. In the next subsections, various community detection algorithms are explored, all of them present on the _Graph Data Science_ library of Neo4j #footnote[https://neo4j.com/docs/graph-data-science/current/algorithms/community/]. Before applying the algorithms, we defined that no community should have more than 5000 nodes, as we consider that communities larger than that are unlikely to be involved in artificial #glspl("cctx"). This threshold can be adjusted based on the specific characteristics of the dataset and the goals of the analysis.
 
-This analysis is purely non-supervised, meaning that we do not have any labeled data to train a model. Instead, we rely on the structural properties of the transaction graph to identify potential artificial #glspl("cctx"). Therefore, the choice of community detection algorithm is crucial, as it can significantly impact the results of the analysis. Otherwise, we could have used a supervised learning approach, where we would need to label a subset of the data as artificial or not, and then train a model to classify the transactions.
+This analysis is purely unsupervised, meaning that we do not have any labeled data to train a model. Instead, we rely on the structural properties of the transaction graph to identify potential artificial #glspl("cctx"). Therefore, the choice of community detection algorithm is crucial, as it can significantly impact the results of the analysis. Otherwise, we could have used a supervised learning approach, where we would need to label a subset of the data as artificial or not, and then train a model to classify the transactions.
 
 === Strongly Connected Components
 Strongly Connected Components (SCC) are subgraphs in which every node is reachable from every other node. This algorithm @Mehlhorn:2017 fits well for detecting artificial #glspl("cctx"), as it has a low false positive rate, meaning that it is less likely to incorrectly identify legitimate transactions as artificial. Given that the moved amounts are substantial, those amounts are never completely lost, but rather moved back and forth between chains, which creates a strongly connected component in the transaction graph. However, this algorithm has a high false negative rate, meaning that it may fail to identify some artificial transactions that do not form strongly connected components.
 
-After doing this analysis, we found *#num[34655]* strongly connected components. The biggest strongly connected component (no community crossed the 5000 node threshold) contains *#num[194]* nodes and *#num[337]* edges.
+After doing this analysis, shown in @gds-queries, we found *#num[34655]* strongly connected components. The biggest strongly connected component (no community crossed the 5000 node threshold) contains *#num[194]* nodes and *#num[337]* edges.
 
 We then analyzed, for the top 500 strongly connected components by number of nodes, the relationship between the number of nodes and the total moved value in USD for all the transactions in the component. The results of this analysis can be found in @scc_nodes_vs_moved_value, which shows a scatter plot of the number of nodes and the total moved value in USD (in $log$ Scale) for the top 500 strongly connected components.
 
@@ -52,7 +52,7 @@ We then analyzed, for the top 500 strongly connected components by number of nod
   image("../Images/total_transaction_volume_vs_SCC_500_community_size.svg", width: 90%),
 ) <scc_nodes_vs_moved_value>
 
-To scientifically test the performance of the SCC algorithm in detecting artificial #glspl("cctx"), we evaluated the structural isolation of the detected networks using a conductance sweep analysis. Because obfuscation rings and fraudulent networks typically limit their exposure to the broader graph, their true communities should exhibit low conductance—meaning the vast majority of their transaction volume is strictly internal. To verify this, we took the core loops identified by the SCC algorithm, expanded them to include their immediate 1-hop neighborhoods (to minimize computational complexity), and ranked the nodes using Personalized PageRank @Brin:1998. PageRank assigns a higher score to nodes that receive more weighted transaction flow from the SCC core.
+To scientifically test the performance of the SCC algorithm in detecting artificial #glspl("cctx"), we evaluated the structural isolation of the detected networks using a conductance sweep analysis. Because obfuscation rings and fraudulent networks typically limit their exposure to the broader graph, their true communities should exhibit low conductance: meaning the vast majority of their transaction volume is strictly internal. To verify this, we took the core loops identified by the SCC algorithm, expanded them to include their immediate 1-hop neighborhoods (to minimize computational complexity), and ranked the nodes using Personalized PageRank @Brin:1998. PageRank assigns a higher score to nodes that receive more weighted transaction flow from the SCC core.
 
 In this implementation, the Personalized PageRank update for a node $A$ can be expressed as:
 
@@ -154,7 +154,7 @@ After doing this analysis, we found *#num[163027]* weakly connected components. 
   placement: bottom,
 ) <wcc_nodes_vs_moved_value>
 
-Using the same formula as in @avg_dominant_bridge_proportion, we found that the Average Dominant Bridge Proportion of the top 500 weakly connected components contain transactions is *#num[#(0.9823767378355475 * 100)]%* (*57* communities had at least a different bridge from the dominant one), which suggests less confidence in the detected communities compared to SCC, as they are more diversified across multiple bridges.
+Using the same formula as in @avg_dominant_bridge_proportion, we found that the Average Dominant Bridge Proportion of the top 500 weakly connected components is *#num[#(0.9823767378355475 * 100)]%* (*57* communities had at least a different bridge from the dominant one), which suggests less confidence in the detected communities compared to SCC, as they are more diversified across multiple bridges.
 
 === Louvain
 Louvain is a community detection algorithm that optimizes modularity, which measures the density of edges within communities compared to edges between communities. This algorithm @Lu:2015 is a hierarchical clustering algorithm and a popular choice for community detection in large graphs due to its efficiency and scalability
@@ -180,7 +180,7 @@ After doing this analysis, we found *#num[244091]* communities. The biggest comm
   placement: top,
 ) <louvain_nodes_vs_moved_value>
 
-Using the same formula as in @avg_dominant_bridge_proportion, we found that the Average Dominant Bridge Proportion of the top 500 Louvain communities contain transactions is *#num[#(0.9322787497029056 * 100)]%* (*194* communities had at least a different bridge from the dominant one), which suggests less confidence in the detected communities compared to SCC and WCC, as they are more diversified across multiple bridges.
+Using the same formula as in @avg_dominant_bridge_proportion, we found that the Average Dominant Bridge Proportion of the top 500 Louvain communities is *#num[#(0.9322787497029056 * 100)]%* (*194* communities had at least a different bridge from the dominant one), which suggests less confidence in the detected communities compared to SCC and WCC, as they are more diversified across multiple bridges.
 
 === Chosen Algorithm
 Given the trade-offs between false positive and false negative rates of the different algorithms, we chose to use the Strongly Connected Components (SCC) algorithm for detecting artificial #glspl("cctx") in our dataset. This choice is based on our preference for minimizing false positives, as we want to avoid incorrectly labeling legitimate transactions as artificial.
@@ -192,7 +192,7 @@ However, it is important to acknowledge that this choice may result in some fals
 == Protocol Fee Analysis <sec:protocol-fee-analysis>
 Fees are an important aspect of cross-chain interoperability, as they can impact the cost and efficiency of using interoperability protocols. Analyzing protocol fees can provide insights into the economic incentives for users.
 
-The first step in analyzing protocol fees was to obtain the average fee (in USD and for the src and dst chains) for each bridge in the dataset. Outliers (transactions where $"src_fee_usd" + "dst_fee_usd" > "fee_usd"$ and NULL fees were treated as 0) were removed. The results of this analysis can be found in @avg_fees_table.
+The first step in analyzing protocol fees was to obtain the average fee (in USD and for the src and dst chains) for each bridge in the dataset, as seen in @cypher-fee-analysis. Outliers (transactions where $"src_fee_usd" + "dst_fee_usd" > "fee_usd"$ and NULL fees were treated as 0) were removed. The results of this analysis can be found in @avg_fees_table.
 
 #figure(
   caption: [Average fee (in USD) for each bridge in the dataset. Outliers have been removed. Rounded to 3 decimal places.],
@@ -217,14 +217,14 @@ These results show that Across has the lowest average source fee, while Stargate
   image("../Images/avg_fee_by_chain_pair_and_bridge.png"),
 )<avg_fee_by_chain_pair_and_bridge>
 
-We can see that Polygon has an substantially high average destination fee on CCTP. In Stargate Taxi, the average source fee for transactions from Ethereum stands out as particularly high, specially with low fees all across the board for the other chains. In CCIP and Across, the average source fee for transactions both from and to Ethereum is also notably high, also with low fees for the other chains. This graph also shows that CCTP supports less chain pairs than the other bridges.
+We can see that Polygon has a substantially high average destination fee on CCTP. In Stargate Taxi, the average source fee for transactions from Ethereum stands out as particularly high, especially with low fees all across the board for the other chains. In CCIP and Across, the average source fee for transactions both from and to Ethereum is also notably high, with low fees for the other chains. This graph also shows that CCTP supports fewer chain pairs than the other bridges.
 
 == Protocol Usage Analysis <sec:protocol-usage-analysis>
 This study analyzes *#num[3864421]* Across transactions, *#num[3291711]* Stargate Taxi transactions, *#num[592141]* CCTP transactions, and *#num[11430]* CCIP transactions. It shows a substantial difference in the number of transactions for each bridge, with Across and Stargate Taxi having significantly more transactions than CCTP and CCIP. This can make the analysis of CCTP and CCIP more challenging due to the smaller sample size.
 
-The total moved value in USD for each bridge in the dataset is as follows: Stargate Taxi has the highest total moved value of *#num[10413349757.499273]*, followed by CCTP with *#num[8567499547.37248]*, Across with *#num[5513691572.699947]*, and CCIP with *#num[427714608.21757627]*. This indicates that Stargate Taxi is the most widely used bridge in terms of total value moved, even while having less transactions than Across.CCTP has a higher total moved value than Across, despite having significantly fewer transactions, which suggests that CCTP is used for larger transactions on average compared to Across.
+The total moved value in USD for each bridge in the dataset is as follows: Stargate Taxi has the highest total moved value of *#num[10413349757.499273]*, followed by CCTP with *#num[8567499547.37248]*, Across with *#num[5513691572.699947]*, and CCIP with *#num[427714608.21757627]*. This indicates that Stargate Taxi is the most widely used bridge in terms of total value moved, even while having less transactions than Across. CCTP has a higher total moved value than Across, despite having significantly fewer transactions, which suggests that CCTP is used for larger transactions on average compared to Across.
 
-To further analyze the usage of each bridge, we can look at the percentage of total transactions by chain pair for each bridge. This analysis can provide insights into which chain pairs are most commonly used for #glspl("cctx") on each bridge, and how the usage patterns differ between bridges. The results of this analysis can be found in @percentage_by_chain_pair_and_bridge, which shows the percentage of total transactions by chain pair for each bridge in the dataset. Values are rounded to a single decimal place.
+To further analyze the usage of each bridge, we can look at the percentage of total transactions by chain pair for each bridge, as shown in @cypher-usage-analysis. This analysis can provide insights into which chain pairs are most commonly used for #glspl("cctx") on each bridge, and how the usage patterns differ between bridges. The results of this analysis can be found in @percentage_by_chain_pair_and_bridge, which shows the percentage of total transactions by chain pair for each bridge in the dataset. Values are rounded to a single decimal place.
 
 #figure(
   caption: [Percentage of Total Transactions by Chain Pair for Each Bridge. Rounded to 1 decimal place.],
@@ -234,7 +234,7 @@ To further analyze the usage of each bridge, we can look at the percentage of to
 In @percentage_by_chain_pair_and_bridge, we can see that the most common chain pair for Across is from Arbitrum to Base. For CCIP, the most common chain pair is from BNB Chain to Base. For CCTP, the most common chain pairs are from Base to Arbitrum and vice versa. For Stargate Taxi, the most common chain pairs are from Arbitrum to Base and from Arbitrum to Optimism. The prevalence of transactions from Arbitrum to Base across multiple bridges suggests that this chain pair is particularly popular for #glspl("cctx").
 
 == Security Analysis <sec:security-analysis>
-The blockchain ecosystem is often used for illicit activities, such as money laundering, ransomware payments, and fraud. These detection of these activities is crucial for maintaining the integrity of the ecosystem and protecting users. The increasing use of interoperability protocols for #glspl("cctx") has introduced new challenges for security analysis, as malicious actors can exploit these protocols to obfuscate their activities and make it more difficult to trace illicit transactions. Therefore, analyzing the security of interoperability protocols is an important aspect of understanding the risks and vulnerabilities associated with #glspl("cctx").
+The blockchain ecosystem is often used for illicit activities, such as money laundering, ransomware payments, and fraud. The detection of these activities is crucial for maintaining the integrity of the ecosystem and protecting users. The increasing use of interoperability protocols for #glspl("cctx") has introduced new challenges for security analysis, as malicious actors can exploit these protocols to obfuscate their activities and make it more difficult to trace illicit transactions. Therefore, analyzing the security of interoperability protocols is an important aspect of understanding the risks and vulnerabilities associated with #glspl("cctx").
 
 The following subsections present techniques for detecting well-known kinds of illicit activities. There are many other kinds of illicit activities that can be performed using interoperability protocols, but we focus on these specific ones for the sake of this thesis. Future work could explore additional techniques for detecting other kinds of illicit activities in #glspl("cctx").
 
@@ -243,11 +243,11 @@ Sybil attacks @Iqbal:2021 are a type of attack where the attacker creates numero
 
 These attacks are identified by high Fan-out (number of outgoing transactions) and Fan-in (number of incoming transactions) values for a single node, which can be detected using graph analysis techniques. This same pattern can be applied to detect Sybil attacks in #glspl("cctx"), where a single node is involved in a disproportionately large number of transactions, both incoming and outgoing, which may indicate that it is a Sybil node controlled by an attacker.
 
-An heuristic needed to be defined to identify potential sybil attacks in the dataset. This heuristic is based on the following criteria:
-- *Detection Time Interval*: A define time interval during which the number of distinct senders/receivers is calculated.
+A heuristic needed to be defined to identify potential sybil attacks in the dataset. This heuristic is based on the following criteria:
+- *Detection Time Interval*: A defined time interval during which the number of distinct senders/receivers is calculated.
 - *Minimum number of distinct senders/receivers*: During the defined time interval, any node that receives transactions from at least a certain number of distinct senders or sends transactions to at least a certain number of distinct receivers may be considered a potential Sybil node. This means that the same node can be involved in multiple potential Sybil attacks.
 
-Doing the analysis with the parameters set to:
+Running the analysis with the parameters set to, in the query available in @cypher-sybil-detection (the same query detects fan-out by replacing `v` with `u` on line 2):
 - `min_distinct_senders`: 10
 - `min_distinct_receivers`: 10
 - `detection_time_interval`: 1 day (24 hours)
@@ -261,7 +261,7 @@ We found *792* potential Fan-in instances (could be the same node receiving larg
 
 @fan_in_out_behavior shows that there is a clear positive correlation between the size of the cluster and the total incoming/outgoing transaction value in USD for potential Sybil nodes. This shows that Sybil nodes tend to mimic the behavior of legitimate nodes. There are a few small clusters with high total incoming/outgoing transaction value in USD.
 
-@fan_in_out_blockchain shows the distribution of potential Sybil nodes by the chain where they are located. THe most common chains for potential Fan-in Sybil nodes are Base and Polygon, while the most common chains for potential Fan-out Sybil nodes are Base and Arbitrum.
+@fan_in_out_blockchain shows the distribution of potential Sybil nodes by the chain where they are located. The most common chains for potential Fan-in Sybil nodes are Base and Polygon, while the most common chains for potential Fan-out Sybil nodes are Base and Arbitrum.
 
 #figure(
   caption: [Bar chart showing the distribution of potential Sybil nodes by blockchain],
@@ -272,7 +272,7 @@ We found *792* potential Fan-in instances (could be the same node receiving larg
 Wash trading @Cong:2023 is a form of market manipulation where investors simultaneously sell and buy the same financial assets to create artificial activity in the marketplace. This practice is used to distort prices, volumes, and volatility, which ultimately reduces investor confidence and participation in financial markets.
 
 In the context of #glspl("cctx"), wash trading can occur when an entity repeatedly moves assets back and forth between chains using interoperability protocols, creating the illusion of high trading volume and activity. This can be detected by analyzing cycles in the transaction graph, where a cycle is a path that starts and ends at the same node.
-An heuristic needed to be defined to identify potential wash trading patterns in the dataset. This heuristic is based on the following criteria:
+A heuristic needed to be defined to identify potential wash trading patterns in the dataset. This heuristic is based on the following criteria:
 - *Minimum Cycle Length*: A cycle must have at least a certain number of hops to be considered a potential wash trading pattern. This is because short cycles may be more likely to occur naturally in the transaction graph, while longer cycles may be more indicative of intentional wash trading behavior.
 - *Maximum Cycle Length*: Maximum limit for computational feasibility.
 - *Minimum USD Value*: The value of the first transaction in the cycle must be above a certain threshold in USD to be considered a potential wash trading pattern. This is because wash trading typically involves significant amounts of money to create the illusion of high trading volume and activity.
@@ -281,15 +281,15 @@ An heuristic needed to be defined to identify potential wash trading patterns in
 
 Like in @sec:cross-chain-mixing-detection, we can use Neo4j's _APOC_ library and its _Expand paths with config_ procedure to efficiently explore transaction paths in the graph database with length between $x$ and $y$, with $x in [0, y[ " and" y in ]x, infinity[$ . We can also set the `terminatorNodes` parameter to limit the search to paths that start and end at the same node.
 
-To avoid computational complexity issues, we find per each node a pair of transactions (one incoming and one outgoing) that meet the defined heuristic criteria, then we check if there is a path between the two transactions that meets the defined heuristic criteria. All the transactions must be in chronological order.
-Doing the analysis with the parameters set to:
+To avoid computational complexity issues, we find for each node, a pair of transactions (one incoming and one outgoing) that meet the defined heuristic criteria, then we check if there is a path between the two transactions that meets the defined heuristic criteria. All the transactions must be in chronological order. The query is available in @cypher-wash-trading-detection.
+Running the analysis with the parameters set to:
 - `min_cycle_length`: 3 hops
 - `max_cycle_length`: 5 hops
 - `min_usd_value`: 100 USD
 - `max_usd_value_loss`: 5%
 - `max_time_interval`: 1 day (24 hours)
 
-We find at least *50* potential wash trading cycles in the dataset. Due to the computational complexity of this analysis, we limited the search to 50 cycles and did not explore cycles with more than 5 hops, which means that there may be more potential wash trading cycles in the dataset that we did not detect.
+We found at least *50* potential wash trading cycles in the dataset. Due to the computational complexity of this analysis, we limited the search to 50 cycles and did not explore cycles with more than 5 hops, which means that there may be more potential wash trading cycles in the dataset that we did not detect.
 
 From those *50*, we found *3* totally unique cycles. The average execution speed was *#num[#(66101.33 / (60 * 60))]* hours per cycle, which shows the computational complexity of this analysis. The average initial amount in USD for the detected cycles was *#num[60179.02]* USD. This suggests that wash trading in #glspl("cctx") typically involves significant amounts of money, which is consistent with the goal of creating the illusion of high trading volume and activity.
 
@@ -302,9 +302,9 @@ To search for potential smurfing patterns in #glspl("cctx"), we find multiple tr
 - *Maximum Coefficient of Variation*: The coefficient of variation (CV) of the transaction amounts between the same source and destination addresses must be below a certain threshold. This is because smurfing typically involves making transactions with relatively uniform amounts to create the illusion of legitimate activity.
 - *Minimum Total USD Value*: The total value of the transactions between the same source and destination addresses must be above a certain threshold in USD to be considered a potential smurfing pattern. This is because smurfing typically involves significant amounts of money to create the illusion of legitimate activity.
 
-The query to find potential smurfing patterns in the dataset is simple. It starts by finding all transactions between any pair of source and destination addresses. Then, it groups the transactions by source and destination addresses, calculates the time difference between the first and last transaction, along with other relevant statistics, and applies the defined heuristics to filter the results. The clusters are then returned as potential smurfing patterns.
+The query to find potential smurfing patterns in the dataset is simple. It starts by finding all transactions between any pair of source and destination addresses. Then, it groups the transactions by source and destination addresses, calculates the time difference between the first and last transaction, along with other relevant statistics, and applies the defined heuristics to filter the results. The clusters are then returned as potential smurfing patterns. The query is available in @cypher-smurfing-detection.
 
-Doing the analysis with the parameters set to:
+Running the analysis with the parameters set to:
 - `min_number_of_transactions`: 5
 - `time_window_seconds`: 3600 (1 hour)
 - `max_coefficient_of_variation`: 0.15
@@ -340,7 +340,7 @@ The query to find potential fast drainage patterns in the dataset operates in fo
 + *Timing Metrics Calculation*: Based on the sorted transactions, the query calculates the total duration of the potential attack window and divides it by the number of intervals between transactions to determine the average time gap between them. It also retrieves the standard block creation time for the user's specific blockchain.
 + *Speed Verification*: Finally, the query applies the core heuristic by verifying if the transaction speed is suspiciously fast. If the average time between a user's transactions is less than or equal to the network's average block time magnified by the defined Block Multiplier, the sequence is flagged as a potential fast drainage attack. The results are ultimately ordered by the most severe volume and the fastest consecutive transactions.
 
-Doing the analysis with the parameters set to:
+Running the analysis with the parameters set to, in the query available in @cypher-fast-drainage-detection:
 - `min_usd_value`: #num[50000] USD
 - `min_transaction_count`: 3
 - `block_multiplier`: 5
@@ -367,6 +367,6 @@ Most of the used algorithms and heuristics in this chapter are novel application
 == Summary <sec:summary>
 The analysis presented in this chapter demonstrates that modeling #glspl("cctx") as a graph provides powerful lenses into both network economics and security threats. From an economic standpoint, the data reveals a fragmentation in bridge utility: while Across and Stargate handle the bulk of transaction volume, protocols like CCTP serve as high-value transfer layers. These usage distributions are deeply intertwined with protocol fee structures, highlighting how source and destination fees shape user routing decisions.
 
-Furthermore, the application of heuristics and community detection algorithms exposed significant vulnerabilities to obfuscation and artificial inflation. We established that the SCC algorithm, refined by Personalized PageRank conductance sweeps, successfully isolates cyclical, artificial transaction rings. Alongside the detection of cross-chain mixing paths and Sybil nodes, this analysis proves that malicious entities actively leverage the complexity of interoperability protocols—primarily using chains like Base and Arbitrum—to obfuscate funds. Ultimately, these unsupervised findings surface vital structural patterns that pave the way for real-time, cross-chain threat detection systems.
+Furthermore, the application of heuristics and community detection algorithms exposed significant vulnerabilities to obfuscation and artificial inflation. We established that the SCC algorithm, refined by Personalized PageRank conductance sweeps, successfully isolates cyclical, artificial transaction rings. Alongside the detection of cross-chain mixing paths and Sybil nodes, this analysis proves that malicious entities actively leverage the complexity of interoperability protocols (primarily using chains like Base and Arbitrum) to obfuscate funds. Ultimately, these unsupervised findings surface vital structural patterns that pave the way for real-time, cross-chain threat detection systems.
 
 Switching from a relational database to a graph database was instrumental in enabling this analysis, as it allowed us to efficiently model and query the complex relationships between transactions, addresses, and chains. The use of graph algorithms and heuristics provided insights that would have been difficult to obtain using traditional relational database techniques. This highlights the importance of choosing the right data modeling approach for analyzing complex systems like #glspl("cctx"). Further research could explore additional graph-based techniques and algorithms to uncover even more insights into the structure and behavior of #glspl("cctx"), as well as to enhance the detection of illicit activities in this space.
