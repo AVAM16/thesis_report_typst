@@ -3,6 +3,7 @@ ADBC
 ADBP
 amet
 Anycall
+arangodb
 Axelar
 bifi
 Bitfrost
@@ -25,6 +26,7 @@ connectorx
 crossaad
 crossalert
 CTTP
+cugraph
 Datalog
 Defi
 findblock
@@ -44,6 +46,7 @@ interoperation
 InteropPatterns
 IST
 Jakob
+Kang
 Khalil
 layerzero
 Levyathan
