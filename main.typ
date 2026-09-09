@@ -1,5 +1,5 @@
 #import "@preview/thesist:1.1.0": set-figure-numbering, thesis
-#import "@preview/zero:0.6.1": set-group, set-num, set-round
+#import "@preview/zero:0.7.0": set-group, set-num, set-round
 
 #set-group(
   size: 3,
@@ -60,10 +60,9 @@
     "Eng. Full Name of Third Committee Member", // *
   ),
 
-  date: date.display("[month repr:long] 2026"),
+  date: "October 2026",
 
   // *- Define as "none" (without quotation marks) if unneeded
-
 
   // Set the chapter heading style
   // Options:
@@ -74,7 +73,6 @@
 
   // Equivalent setting for appendices
   appendix-style: "simple",
-
 
   // PIC2 settings
   // Please erase or comment out these settings if you're writing a thesis!
@@ -105,7 +103,6 @@
 
   // End of PIC2 settings
 
-
   // Miscellaneous settings
   // Note: These are grey areas in the formatting requirements, and tend to vary by degree. Most of the times they will not be needed.
 
@@ -128,7 +125,6 @@
   // Add a spine at the end of the document if you want to print your thesis.
   // Just an aid. Typesetting the full cover will still be up to you.
   printable: false,
-
 
   // Don't edit this array. It's used for communication with the package.
   // Don't add chapters here!

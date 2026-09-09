@@ -69,23 +69,23 @@ Table @bridge_table categorizes various blockchain bridges and interoperability 
 - *Token bridges*: Tokens are locked or burned on the source chain and minted or released on the destination chain.
 - *Coordination protocols*: Functionalities across different chains can be combined to create complex functionalities.
 
-The represented communication protocols are the following:
+The communication protocols are the following:
 - *State validating*: Trust assumptions from underlying chains guarantee security.
-- *Consensus verifying*: The receiving chain verifies on the source chain that the transaction was finalized.
 - *Third-party attestation*: A trusted entity validates transactions.
 - *Optimistic*: A validator can detect fraudulent transactions.
+- *Consensus verifying* (not shown in @bridge_table): The receiving chain verifies on the source chain that the transaction was finalized. Polygon zkEVM is the only bridge that uses this approach and is a coordination protocol.
+
 #figure(
   caption: [Categorization of bridges/protocols by verification model (columns) and class (rows). Color coding: #text(fill: red)[Red = exploited], #text(fill: aqua)[Cyan = known vulnerabilities fixed], #text(fill: fuchsia)[Magenta = out of scope].],
   placement: auto,
 )[
   #set par(leading: 0.5em)
-  #set text(size: 6.3pt)
+  #set text(size: 7pt)
   #set table(fill: (x, y) => if x == 0 or y == 0 { gray })
   #table(
-    columns: 5,
-    table.header([], [*Consensus verifying*], [*State Validating*], [*Third-party Attestation*], [*Optimistic*]),
+    columns: 4,
+    table.header([], [*State Validating*], [*Third-party Attestation*], [*Optimistic*]),
     [*Liquidity network*],
-    [],
     [Electron Labs (1:1)],
     [Chainflip \
       Cross-Chain bridge \
@@ -99,12 +99,12 @@ The represented communication protocols are the following:
       #text(fill: red)[Poly Network (1:1)] \
       #text(fill: red)[QAN (1:1)] \
       #text(fill: red)[Thor]],
+
     [Connext (1:1) \
       #text(fill: fuchsia)[Nerve (1:1)] \
       #text(fill: fuchsia)[Synapse Liquidity Bridge (1:1)]],
 
     [*Token bridge*],
-    [],
     [Rainbow bridge Ethereum$arrow$Near \
       Telepathy \
       UC zkBridge \
@@ -139,19 +139,20 @@ The represented communication protocols are the following:
       #text(fill: red)[Wormhole (Bridge)] \
       #text(fill: red)[Zenon Network}]
     ],
+
     [Synapse token bridge \
       #text(fill: aqua)[Rainbow Bridge (NEAR$arrow$Ethereum)] \
       #text(fill: red)[Nomad] \
       #text(fill: red)[Rainbow Bridge (Aurora$arrow$Ethereum)]],
 
     [*Coordination \ protocols*],
-    [Polygon zkEVM],
     [Cosmos IBC \ Polkadot],
     [SATP \
       Squid \
       Wormhole (Governance) \
       #text(fill: aqua)[deBridge] \
       #text(fill: red)[Multichain Anycall]],
+
     [Nomad Governance router],
   )
 ]<bridge_table>

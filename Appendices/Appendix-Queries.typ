@@ -4,6 +4,18 @@
 #import "@preview/codly-languages:0.1.10": *
 
 = Cypher Queries
+== Loading Database Dumps into PostgreSQL
+#codly-enable()
+#show: codly-init.with()
+#codly(languages: codly-languages)
+#let events = read("../Code/load_dumps.py")
+#figure(
+  caption: [Python script for loading database dumps into PostgreSQL],
+)[
+  #text(raw(events, lang: "py", block: true), size: 1em)
+] <dump-import>
+#codly-disable()
+
 == Importing Data Into Neo4j
 #codly-enable()
 #show: codly-init.with()
@@ -12,7 +24,7 @@
 #figure(
   caption: [Python script for importing data into Neo4j],
 )[
-  #text(raw(events, lang: "py", block: true), size: 0.9em)
+  #text(raw(events, lang: "py", block: true), size: 1em)
 ] <python-import>
 #codly-disable()
 

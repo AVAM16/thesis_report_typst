@@ -1,6 +1,6 @@
 #import "@preview/thesist:1.1.0": flex-caption, subfigure-grid
 #import "@preview/glossarium:0.5.10": gls, glspl
-#import "@preview/zero:0.6.1": num
+#import "@preview/zero:0.7.0": num
 
 = Conclusion <sec:conclusion>
 This thesis set out to address a critical gap in the blockchain interoperability landscape: the absence of a comprehensive, data-driven framework for collecting, normalizing, and analyzing cross-chain transaction patterns. By combining direct node access for data collection, graph-based modeling for representation, and unsupervised heuristic algorithms for analysis, we developed InteropPatterns, a framework capable of surfacing both economic dynamics and security threats across heterogeneous blockchain networks. The entire codebase used for this thesis is available in the public repository at https://github.com/AVAM16/InteropPatterns.

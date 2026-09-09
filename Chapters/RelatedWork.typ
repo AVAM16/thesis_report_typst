@@ -1,9 +1,9 @@
 #import "@preview/thesist:1.1.0": flex-caption, subfigure-grid
 #import "@preview/glossarium:0.5.10": gls, glspl
-#import "@preview/zero:0.6.1": num
+#import "@preview/zero:0.7.0": num
 
 = Related Work <sec:related-work>
-The following subsections present and discuss the most relevant related work regarding cross-chain datasets and analysis tools. These articles provide valuable insights for developing the proposed solution and for future work.
+The following sections present and discuss the most relevant related work regarding cross-chain datasets and analysis tools. These articles provide valuable insights for developing the proposed solution and for future work.
 
 These related works were obtained through an extensive literature review using academic databases such as Google Scholar #footnote[https://scholar.google.com] and these were the few that specifically addressed cross-chain data extraction and analysis, which are directly relevant to our research focus. In other words, building a dataset of #glspl("cctx"). The search was limited to articles published in the 2020's to ensure relevance to the current state of blockchain interoperability. Given the specificity of the topic, there was no minimum citation threshold for inclusion, as the field is still emerging and many relevant works may not have accumulated a large number of citations yet. The search terms included combinations of keywords such as _"cross-chain dataset"_, _"blockchain interoperability analysis"_ and _"cross-chain analysis"_.
 
