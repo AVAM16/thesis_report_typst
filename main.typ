@@ -46,7 +46,7 @@
 
   author: "Artur Vasco de Almeida Martins",
 
-  degree: "Master in Computer Science and Engineering",
+  degree: "Computer Science and Engineering",
 
   supervisor: "Prof. André Ferreira Ferrão Couto e Vasconcelos",
 

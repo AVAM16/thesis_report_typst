@@ -84,7 +84,7 @@ The communication protocols are the following:
   #set table(fill: (x, y) => if x == 0 or y == 0 { gray })
   #table(
     columns: 4,
-    table.header([], [*State Validating*], [*Third-party Attestation*], [*Optimistic*]),
+    table.header([], [*Consensus Verifying*], [*Third-party Attestation*], [*Optimistic*]),
     [*Liquidity network*],
     [Electron Labs (1:1)],
     [Chainflip \

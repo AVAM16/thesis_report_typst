@@ -39,6 +39,7 @@ Haugum
 hayagriva
 Heco
 Hyperliquid
+inspectable
 instituto
 Interledger
 Interop
@@ -53,6 +54,7 @@ Levyathan
 Linea
 longplural
 madje
+mapeá
 Mehlhorn
 Multichain
 Nakamoto
