@@ -1,5 +1,8 @@
 {
     "tinymist.projectResolution": "lockDatabase",
+    "tinymist.typstExtraArgs": [
+        "main.typ"
+    ],
     "editor.formatOnSave": true,
     "editor.wordWrap": "on",
     "cSpell.language": "en, pt_PT",

@@ -52,15 +52,15 @@
 
   co-supervisor: "Prof. Miguel Nuno Dias Alves Pupo Correia", // *
 
-  chairperson: "Prof. Full Name of the Chairperson",
+  chairperson: "Prof. Miguel Ângelo Marques de Matos",
 
   committee-members: (
-    "Prof. Full Name of First Committee Member",
-    "Dr. Full Name of Second Committee Member", // *
-    "Eng. Full Name of Third Committee Member", // *
+    "Prof. João Fernando Peixoto Ferreira",
+    none,
+    none,
   ),
 
-  date: "October 2026",
+  date: "November 2026",
 
   // *- Define as "none" (without quotation marks) if unneeded
 
